@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard | LeaveFlow</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+
+        <div class="dashboard-brand">
+            <span class="brand-icon">📋</span>
+            <span>LeaveFlow</span>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            Logout
+        </button>
+
+    </header>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="dashboard-container">
+
+        <section class="dashboard-welcome">
+
+            <h1>Manager Dashboard</h1>
+
+            <p>
+                Review and manage leave applications submitted by your team.
+            </p>
+
+        </section>
+
+
+        <!-- LEAVE REQUESTS -->
+        <section class="dashboard-section">
+
+            <h2>Team Leave Requests</h2>
+
+            <!-- FILTER -->
+            <div class="dashboard-actions">
+
+                <label for="statusFilter">
+                    Filter by status:
+                </label>
+
+                <select id="statusFilter">
+                    <option value="">All Requests</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+
+                <button id="refreshRequestsButton"
+                        class="secondary-button">
+                    Refresh
+                </button>
+
+            </div>
+
+            <p id="managerMessage"></p>
+
+
+            <!-- REQUEST TABLE -->
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Employee Code</th>
+                            <th>Leave Dates</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>EL Days</th>
+                            <th>LOP Days</th>
+                            <th>Manager Comment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="managerRequestsBody">
+
+                        <tr>
+                            <td colspan="10">
+                                Loading leave requests...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- REVIEW FORM -->
+        <section class="dashboard-section"
+                 id="reviewSection"
+                 hidden>
+
+            <h2>Review Leave Request</h2>
+
+            <p id="selectedRequestDetails"></p>
+
+            <form id="reviewForm">
+
+                <div class="form-group">
+
+                    <label for="reviewStatus">
+                        Decision
+                    </label>
+
+                    <select id="reviewStatus" required>
+
+                        <option value="">Select decision</option>
+                        <option value="APPROVED">Approve</option>
+                        <option value="REJECTED">Reject</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="managerComment">
+                        Manager Comment
+                    </label>
+
+                    <textarea
+                        id="managerComment"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Enter your comment (optional)">
+                    </textarea>
+
+                </div>
+
+
+                <p id="reviewMessage"></p>
+
+
+                <div class="dashboard-actions">
+
+                    <button type="submit"
+                            class="primary-button">
+                        Submit Review
+                    </button>
+
+                    <button type="button"
+                            id="cancelReviewButton"
+                            class="secondary-button">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="js/api.js"></script>
+    <script src="js/manager.js"></script>
+
+</body>
+
+</html>

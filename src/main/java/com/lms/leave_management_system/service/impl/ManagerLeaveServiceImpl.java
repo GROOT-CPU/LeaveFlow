@@ -1,0 +1,282 @@
+
+package com.lms.leave_management_system.service.impl;
+
+import com.lms.leave_management_system.dto.LeaveResponseDto;
+import com.lms.leave_management_system.dto.LeaveReviewDto;
+import com.lms.leave_management_system.entity.Employee;
+import com.lms.leave_management_system.entity.LeaveBalance;
+import com.lms.leave_management_system.entity.LeaveRequest;
+import com.lms.leave_management_system.enums.LeaveStatus;
+import com.lms.leave_management_system.enums.Role;
+import com.lms.leave_management_system.exception.BadRequestException;
+import com.lms.leave_management_system.exception.ResourceNotFoundException;
+import com.lms.leave_management_system.repository.EmployeeRepository;
+import com.lms.leave_management_system.repository.LeaveBalanceRepository;
+import com.lms.leave_management_system.repository.LeaveRequestRepository;
+import com.lms.leave_management_system.service.ManagerLeaveService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class ManagerLeaveServiceImpl implements ManagerLeaveService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(ManagerLeaveServiceImpl.class);
+
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final EmployeeRepository employeeRepository;
+    private final LeaveBalanceRepository leaveBalanceRepository;
+
+    public ManagerLeaveServiceImpl(
+            LeaveRequestRepository leaveRequestRepository,
+            EmployeeRepository employeeRepository,
+            LeaveBalanceRepository leaveBalanceRepository
+    ) {
+        this.leaveRequestRepository = leaveRequestRepository;
+        this.employeeRepository = employeeRepository;
+        this.leaveBalanceRepository = leaveBalanceRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LeaveResponseDto> getTeamLeaveRequests(LeaveStatus status) {
+
+        log.info("Team leave request retrieval started");
+
+        Employee manager = getCurrentManager();
+
+        log.debug("Retrieving leave requests for manager ID: {}",
+                manager.getId());
+
+        List<LeaveRequest> requests;
+
+        if (status == null) {
+            requests = leaveRequestRepository.findByManagerId(manager.getId());
+        } else {
+            requests = leaveRequestRepository.findByManagerIdAndStatus(
+                    manager.getId(), status
+            );
+        }
+
+        log.info(
+                "Team leave requests retrieved successfully. Manager ID: {}, Total requests: {}",
+                manager.getId(), requests.size()
+        );
+
+        return requests.stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public LeaveResponseDto reviewLeaveRequest(
+            Long requestId,
+            LeaveReviewDto dto
+    ) {
+
+        log.info("Leave request review started. Request ID: {}", requestId);
+
+        Employee manager = getCurrentManager();
+
+        log.debug("Leave review initiated by manager ID: {}",
+                manager.getId());
+
+        LeaveRequest request = leaveRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Leave request not found"
+                ));
+
+        log.debug("Leave request retrieved successfully. Request ID: {}",
+                requestId);
+
+        // Check the corresponding manager's authorization
+        if (!request.getManager().getId().equals(manager.getId())) {
+
+            log.warn(
+                    "Unauthorized leave review attempt. Manager ID: {}, Request ID: {}",
+                    manager.getId(), requestId
+            );
+
+            throw new BadRequestException(
+                    "You are not authorized to review this request"
+            );
+        }
+
+        if (request.getStatus() != LeaveStatus.PENDING) {
+
+            log.warn(
+                    "Attempt to review an already processed leave request. Request ID: {}",
+                    requestId
+            );
+
+            throw new BadRequestException(
+                    "This leave request has already been reviewed"
+            );
+        }
+
+        if (dto.getStatus() != LeaveStatus.APPROVED
+                && dto.getStatus() != LeaveStatus.REJECTED) {
+
+            log.warn("Invalid leave review decision submitted. Request ID: {}",
+                    requestId);
+
+            throw new BadRequestException(
+                    "Decision must be APPROVED or REJECTED"
+            );
+        }
+
+        if (dto.getStatus() == LeaveStatus.APPROVED) {
+
+            log.info("Approving leave request. Request ID: {}", requestId);
+
+            if (request.getStartDate().getYear()
+                    != request.getEndDate().getYear()) {
+                throw new BadRequestException(
+                        "Leave requests crossing calendar years are not supported yet"
+                );
+            }
+
+            // Check the current EL of the year
+            int leaveYear = request.getStartDate().getYear();
+
+            Long employeeId = request.getEmployee().getId();
+
+            LeaveBalance balance = leaveBalanceRepository
+                    .findByEmployeeIdAndLeaveYear(employeeId, leaveYear)
+                    .orElseGet(() -> {
+
+                        log.info(
+                                "Creating initial leave balance of 18 EL for employee ID: {}",
+                                employeeId
+                        );
+
+                        LeaveBalance newBalance = new LeaveBalance();
+
+                        newBalance.setEmployee(request.getEmployee());
+                        newBalance.setLeaveYear(leaveYear);
+                        newBalance.setAllocatedEL(18);
+                        newBalance.setUsedEL(0);
+
+                        return leaveBalanceRepository.saveAndFlush(newBalance);
+                    });
+
+            // Lock the balance before updating it
+            balance = leaveBalanceRepository
+                    .findByEmployeeAndYearForUpdate(employeeId, leaveYear)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Leave balance not found for this employee"
+                    ));
+
+            // Calculate EL and LOP
+            int remainingEL = balance.getRemainingEL();
+
+            int elDays = Math.min(remainingEL, request.getTotalDays());
+            int lopDays = request.getTotalDays() - elDays;
+
+            log.debug(
+                    "Leave allocation calculated. Request ID: {}, EL: {}, LOP: {}",
+                    requestId, elDays, lopDays
+            );
+
+            balance.setUsedEL(balance.getUsedEL() + elDays);
+
+            leaveBalanceRepository.save(balance);
+
+            request.setElDays(elDays);
+            request.setLopDays(lopDays);
+            request.setStatus(LeaveStatus.APPROVED);
+
+        } else {
+
+            log.info("Rejecting leave request. Request ID: {}", requestId);
+
+            request.setElDays(0);
+            request.setLopDays(0);
+            request.setStatus(LeaveStatus.REJECTED);
+        }
+
+        request.setManagerComment(dto.getManagerComment());
+        request.setReviewedAt(LocalDateTime.now());
+
+        LeaveRequest savedRequest = leaveRequestRepository.save(request);
+
+        log.info(
+                "Leave request reviewed successfully. Request ID: {}, Final status: {}",
+                savedRequest.getId(), savedRequest.getStatus()
+        );
+
+        return convertToDto(savedRequest);
+    }
+
+    private Employee getCurrentManager() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+
+            log.warn("Unauthenticated user attempted a manager operation");
+
+            throw new BadRequestException(
+                    "Please log in to access this operation"
+            );
+        }
+
+        String email = authentication.getName();
+
+        log.debug("Verifying authenticated manager account");
+
+        Employee manager = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Manager account not found"
+                ));
+
+        log.debug("Manager account retrieved successfully");
+
+        if (manager.getUser().getRole() != Role.MANAGER) {
+
+            log.warn("Non-manager role attempted a manager-only operation");
+
+            throw new BadRequestException(
+                    "Only managers can perform this operation"
+            );
+        }
+
+        return manager;
+    }
+
+    // Convert the request into response DTO
+    private LeaveResponseDto convertToDto(LeaveRequest request) {
+
+        LeaveResponseDto dto = new LeaveResponseDto();
+
+        dto.setId(request.getId());
+        dto.setEmployeeName(request.getEmployee().getEmployeeName());
+        dto.setEmployeeCode(request.getEmployee().getEmployeeCode());
+        dto.setManagerName(request.getManager().getEmployeeName());
+        dto.setStartDate(request.getStartDate());
+        dto.setEndDate(request.getEndDate());
+        dto.setTotalDays(request.getTotalDays());
+        dto.setElDays(request.getElDays());
+        dto.setLopDays(request.getLopDays());
+        dto.setReason(request.getReason());
+        dto.setStatus(request.getStatus());
+        dto.setManagerComment(request.getManagerComment());
+        dto.setAppliedAt(request.getAppliedAt());
+        dto.setReviewedAt(request.getReviewedAt());
+
+        return dto;
+    }
+}

@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard | LeaveFlow</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+<script src="js/employee.js"></script>
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <div class="brand-icon">L</div>
+            <span>LeaveFlow</span>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            Logout
+        </button>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-welcome">
+            <h1>Employee Dashboard</h1>
+            <p>Welcome! Manage your leave applications and balance here.</p>
+        </section>
+
+        <section class="dashboard-cards">
+
+            <article class="dashboard-card">
+                <h3>Available EL Balance</h3>
+                <p id="availableBalance">--</p>
+                <span>Days remaining</span>
+            </article>
+
+            <article class="dashboard-card">
+                <h3>Used EL</h3>
+                <p id="usedBalance">--</p>
+                <span>Days used</span>
+            </article>
+
+            <article class="dashboard-card">
+                <h3>Allocated EL</h3>
+                <p id="allocatedBalance">--</p>
+                <span>Annual allocation</span>
+            </article>
+
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Leave Management</h2>
+
+            <div class="dashboard-actions">
+                <button id="applyLeaveButton" class="primary-button">
+                    Apply for Leave
+                </button>
+
+                <button id="viewHistoryButton" class="secondary-button">
+                    View Leave History
+                </button>
+            </div>
+        </section>
+
+        <!-- Leave Application Form -->
+        <section id="leaveFormSection" class="dashboard-section" hidden>
+
+            <h2>Apply for Leave</h2>
+
+            <form id="leaveForm">
+
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input
+                        type="date"
+                        id="startDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input
+                        type="date"
+                        id="endDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">Reason for Leave</label>
+                    <textarea
+                        id="reason"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Enter your reason for leave"
+                        required
+                    ></textarea>
+                </div>
+
+                <p id="leaveFormMessage"></p>
+
+                <div class="dashboard-actions">
+                    <button type="submit" class="primary-button">
+                        Submit Application
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelLeaveButton"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Leave History Section -->
+        <section id="leaveHistorySection" class="dashboard-section">
+
+            <div class="history-header">
+                <h2>My Leave History</h2>
+
+                <button
+                    type="button"
+                    id="refreshHistoryButton"
+                    class="secondary-button"
+                >
+                    Refresh
+                </button>
+            </div>
+
+            <p id="historyMessage"></p>
+
+            <div class="table-wrapper">
+
+                <table class="leave-table">
+
+                    <thead>
+                        <tr>
+                            <th>Applied On</th>
+                            <th>Leave Dates</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>EL</th>
+                            <th>LOP</th>
+                            <th>Status</th>
+                            <th>Manager Comment</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="leaveHistoryBody">
+                        <tr>
+                            <td colspan="8">Loading leave history...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <p id="dashboardMessage"></p>
+
+    </main>
+
+</body>
+</html>
