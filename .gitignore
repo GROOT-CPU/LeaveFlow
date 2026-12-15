@@ -40,4 +40,4 @@ application-secret.properties
 *.logsrc/main/resources/application.properties
 logs/
 classpath.txt
-/src/main/resources/application.properties
+
