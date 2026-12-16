@@ -1,9 +1,9 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-  
+    // =================================
     // GET HTML ELEMENTS
-
+    // =================================
 
     const requestsBody =
         document.getElementById("managerRequestsBody");
@@ -26,17 +26,28 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedRequestId = null;
 
 
-    
+    // =================================
+    // IDENTIFY MANAGER TABLE
+    // =================================
+
+    const managerTable = requestsBody.closest("table");
+
+    if (managerTable) {
+        managerTable.classList.add("manager-requests-table");
+    }
+
+
+    // =================================
     // LOGOUT
- 
+    // =================================
 
     document.getElementById("logoutButton")
         .addEventListener("click", logout);
 
 
-   
-    //  LOAD TEAM LEAVE REQUESTS
-   
+    // =================================
+    // LOAD TEAM LEAVE REQUESTS
+    // =================================
 
     async function loadLeaveRequests() {
 
@@ -75,6 +86,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+
+            // CREATE EACH LEAVE REQUEST ROW
+
             requests.forEach(function (leave) {
 
                 const row = document.createElement("tr");
@@ -91,18 +105,36 @@ document.addEventListener("DOMContentLoaded", function () {
                     leave.managerComment || "-"
                 ];
 
+
+                // CREATE TABLE CELLS
+
                 cells.forEach(function (value, index) {
 
                     const cell = document.createElement("td");
 
-                    cell.textContent = value;
+                    // STATUS COLUMN
 
                     if (index === 5) {
 
-                        cell.classList.add(
-                            "status",
-                            String(value).toLowerCase()
+                        const badge = document.createElement("span");
+
+                        const statusValue =
+                            String(value).toUpperCase();
+
+                        badge.textContent = statusValue;
+
+                        badge.classList.add(
+                            "leave-status-badge",
+                            `leave-status-${statusValue.toLowerCase()}`
                         );
+
+                        cell.classList.add("leave-status-cell");
+
+                        cell.appendChild(badge);
+
+                    } else {
+
+                        cell.textContent = value;
 
                     }
 
@@ -111,7 +143,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
 
-                // ACTION BUTTON
+                // =================================
+                // ACTION COLUMN
+                // =================================
 
                 const actionCell = document.createElement("td");
 
@@ -161,9 +195,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-
-    //  OPEN REVIEW FORM
-  
+    // =================================
+    // OPEN REVIEW FORM
+    // =================================
 
     function openReviewForm(leave) {
 
@@ -187,9 +221,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-
-    //  CANCEL REVIEW
-    
+    // =================================
+    // CANCEL REVIEW
+    // =================================
 
     document.getElementById("cancelReviewButton")
         .addEventListener("click", function () {
@@ -205,8 +239,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-    //  SUBMIT APPROVE / REJECT DECISION
-   
+    // =================================
+    // SUBMIT APPROVE / REJECT DECISION
+    // =================================
 
     reviewForm.addEventListener("submit", async function (event) {
 
@@ -290,8 +325,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    //  FILTER AND REFRESH BUTTONS
-
+    // =================================
+    // FILTER AND REFRESH BUTTONS
+    // =================================
 
     statusFilter.addEventListener(
         "change",
@@ -302,9 +338,10 @@ document.addEventListener("DOMContentLoaded", function () {
         .addEventListener("click", loadLeaveRequests);
 
 
-   
-    //  INITIAL LOAD
-   
+    // =================================
+    // INITIAL LOAD
+    // =================================
+
     loadLeaveRequests();
 
 });

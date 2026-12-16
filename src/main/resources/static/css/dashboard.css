@@ -1,4 +1,7 @@
 
+/* =================================
+   DASHBOARD HEADER
+================================= */
 
 .dashboard-header {
     height: 75px;
@@ -38,6 +41,11 @@
     background: #f1f5f9;
 }
 
+
+/* =================================
+   DASHBOARD CONTAINER
+================================= */
+
 .dashboard-container {
     max-width: 1150px;
     margin: 45px auto;
@@ -56,6 +64,9 @@
 }
 
 
+/* =================================
+   DASHBOARD CARDS
+================================= */
 
 .dashboard-cards {
     display: grid;
@@ -91,6 +102,9 @@
 }
 
 
+/* =================================
+   DASHBOARD SECTIONS
+================================= */
 
 .dashboard-section {
     margin-top: 40px;
@@ -110,6 +124,11 @@
     gap: 15px;
     flex-wrap: wrap;
 }
+
+
+/* =================================
+   BUTTONS
+================================= */
 
 .primary-button,
 .secondary-button {
@@ -139,27 +158,29 @@
     background: #eff6ff;
 }
 
+button {
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
 #dashboardMessage {
     margin-top: 20px;
     color: #dc2626;
 }
 
 
-@media (max-width: 700px) {
-    .dashboard-cards {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-container {
-        margin-top: 30px;
-    }
-
-    .dashboard-section {
-        padding: 22px;
-    }
-}
-
-
+/* =================================
+   FORMS
+================================= */
 
 .form-grid {
     display: grid;
@@ -213,6 +234,9 @@ textarea {
 }
 
 
+/* =================================
+   COMMON TABLE
+================================= */
 
 .table-container {
     width: 100%;
@@ -247,6 +271,7 @@ td {
     padding: 14px 16px;
     color: #344054;
     border-bottom: 1px solid #f0f1f3;
+    vertical-align: middle;
 }
 
 tbody tr:hover {
@@ -258,35 +283,145 @@ tbody tr:last-child td {
 }
 
 
+/* =================================
+   MANAGER LEAVE REQUEST TABLE
+================================= */
 
-.status-badge,
-.status {
-    display: inline-block;
-    padding: 5px 10px;
+.manager-requests-table {
+    width: 100%;
+    min-width: 1250px;
+    table-layout: auto;
+    border-collapse: collapse;
+    white-space: normal;
+}
+
+.manager-requests-table th,
+.manager-requests-table td {
+    padding: 15px 14px;
+    vertical-align: middle;
+}
+
+/* Employee */
+
+.manager-requests-table th:nth-child(1),
+.manager-requests-table td:nth-child(1) {
+    min-width: 120px;
+}
+
+/* Employee Code */
+
+.manager-requests-table th:nth-child(2),
+.manager-requests-table td:nth-child(2) {
+    min-width: 110px;
+}
+
+/* Leave Dates */
+
+.manager-requests-table th:nth-child(3),
+.manager-requests-table td:nth-child(3) {
+    min-width: 190px;
+    white-space: nowrap;
+}
+
+/* Days */
+
+.manager-requests-table th:nth-child(4),
+.manager-requests-table td:nth-child(4) {
+    min-width: 65px;
+    text-align: center;
+}
+
+/* Reason */
+
+.manager-requests-table th:nth-child(5),
+.manager-requests-table td:nth-child(5) {
+    min-width: 140px;
+    max-width: 180px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Status */
+
+.manager-requests-table th:nth-child(6),
+.manager-requests-table td:nth-child(6) {
+    min-width: 125px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.manager-requests-table td.leave-status-cell {
+    display: table-cell !important;
+    vertical-align: middle;
+    text-align: center;
+}
+
+/* EL Days and LOP Days */
+
+.manager-requests-table th:nth-child(7),
+.manager-requests-table td:nth-child(7),
+.manager-requests-table th:nth-child(8),
+.manager-requests-table td:nth-child(8) {
+    min-width: 75px;
+    text-align: center;
+}
+
+/* Manager Comment */
+
+.manager-requests-table th:nth-child(9),
+.manager-requests-table td:nth-child(9) {
+    min-width: 220px;
+    max-width: 280px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Action */
+
+.manager-requests-table th:nth-child(10),
+.manager-requests-table td:nth-child(10) {
+    min-width: 110px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* =================================
+   MANAGER LEAVE STATUS BADGES
+================================= */
+
+.leave-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 90px;
+    padding: 7px 12px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
 }
 
-.status-badge.PENDING,
-.status.PENDING {
+.leave-status-pending {
     color: #b54708;
     background: #fef0c7;
 }
 
-.status-badge.APPROVED,
-.status.APPROVED {
+.leave-status-approved {
     color: #027a48;
     background: #d1fadf;
 }
 
-.status-badge.REJECTED,
-.status.REJECTED {
+.leave-status-rejected {
     color: #b42318;
     background: #fee4e2;
 }
 
+
+/* =================================
+   MESSAGE STYLES
+================================= */
 
 #leaveFormMessage,
 #reviewMessage,
@@ -299,37 +434,9 @@ tbody tr:last-child td {
 }
 
 
-
-button {
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-}
-
-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-}
-
-button:hover:not(:disabled) {
-    transform: translateY(-1px);
-}
-
-@media (max-width: 768px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .table-container {
-        margin-top: 12px;
-    }
-
-    th,
-    td {
-        padding: 11px 12px;
-    }
-}
-
-/* ACCOUNT STATUS BADGES */
+/* =================================
+   ADMIN ACCOUNT STATUS BADGES
+================================= */
 
 .status-badge {
     display: inline-block;
@@ -350,7 +457,9 @@ button:hover:not(:disabled) {
 }
 
 
-/* DEACTIVATE BUTTON */
+/* =================================
+   ADMIN DEACTIVATE BUTTON
+================================= */
 
 .btn-danger {
     background-color: #dc2626;
@@ -374,7 +483,9 @@ button:hover:not(:disabled) {
 }
 
 
-/* TABLE ACTION COLUMN */
+/* =================================
+   TABLE ACTION COLUMN
+================================= */
 
 table th:last-child,
 table td:last-child {
@@ -382,6 +493,10 @@ table td:last-child {
     white-space: nowrap;
 }
 
+
+/* =================================
+   ADMIN ACTIVATE BUTTON
+================================= */
 
 .btn-success {
     background-color: #16a34a;
@@ -404,3 +519,40 @@ table td:last-child {
     cursor: not-allowed;
 }
 
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .table-container {
+        margin-top: 12px;
+    }
+
+    th,
+    td {
+        padding: 11px 12px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-container {
+        margin-top: 30px;
+    }
+
+    .dashboard-section {
+        padding: 22px;
+    }
+
+}
