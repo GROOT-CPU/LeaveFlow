@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -34,6 +35,8 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
     private static final Logger log =
             LoggerFactory.getLogger(ManagerLeaveServiceImpl.class);
+
+    private static final int ANNUAL_EL_ALLOCATION = 18;
 
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
@@ -49,48 +52,35 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         this.leaveBalanceRepository = leaveBalanceRepository;
     }
 
-    // Retrieve leave requests assigned to the current manager
+
+    //get team leave request
     @Override
     @Transactional(readOnly = true)
-    public List<LeaveResponseDto> getTeamLeaveRequests(LeaveStatus status) {
-
-        log.info("Team leave request retrieval started");
+    public List<LeaveResponseDto> getTeamLeaveRequests(
+            LeaveStatus status
+    ) {
 
         Employee manager = getCurrentManager();
 
-        log.debug(
+        log.info(
                 "Retrieving leave requests for manager ID: {}",
                 manager.getId()
         );
 
-        List<LeaveRequest> requests;
-
-        if (status == null) {
-
-            requests = leaveRequestRepository.findByManagerId(
-                    manager.getId()
-            );
-
-        } else {
-
-            requests = leaveRequestRepository.findByManagerIdAndStatus(
-                    manager.getId(),
-                    status
-            );
-        }
-
-        log.info(
-                "Team leave requests retrieved successfully. Manager ID: {}, Total requests: {}",
-                manager.getId(),
-                requests.size()
-        );
+        List<LeaveRequest> requests =
+                leaveRequestRepository.findByManagerId(manager.getId());
 
         return requests.stream()
+                .filter(request ->
+                        status == null || request.getStatus() == status
+                )
                 .map(this::convertToDto)
                 .toList();
     }
 
-    // Approve or reject a leave request
+
+    //review the leave request
+
     @Override
     public LeaveResponseDto reviewLeaveRequest(
             Long requestId,
@@ -98,243 +88,227 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
     ) {
 
         log.info(
-                "Leave request review started. Request ID: {}",
+                "Leave review process started. Request ID: {}",
                 requestId
         );
 
         Employee manager = getCurrentManager();
-
-        log.debug(
-                "Leave review initiated by manager ID: {}",
-                manager.getId()
-        );
 
         LeaveRequest request = leaveRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Leave request not found"
                 ));
 
-        log.debug(
-                "Leave request retrieved successfully. Request ID: {}",
-                requestId
-        );
 
-        // Check manager authorization
-        if (!request.getManager().getId().equals(manager.getId())) {
+        // Verify manager ownership
+
+        if (request.getManager() == null
+                || !request.getManager().getId().equals(manager.getId())) {
 
             log.warn(
-                    "Unauthorized leave review attempt. Manager ID: {}, Request ID: {}",
-                    manager.getId(),
+                    "Unauthorized manager attempted to review request ID: {}",
                     requestId
             );
 
             throw new BadRequestException(
-                    "You are not authorized to review this request"
+                    "You are not authorized to review this leave request"
             );
         }
 
-        // Only pending requests can be reviewed
-        if (request.getStatus() != LeaveStatus.PENDING) {
 
-            log.warn(
-                    "Attempt to review an already processed leave request. Request ID: {}",
-                    requestId
-            );
+        // Only pending requests can be reviewed
+
+        if (request.getStatus() != LeaveStatus.PENDING) {
 
             throw new BadRequestException(
                     "This leave request has already been reviewed"
             );
         }
 
-        // Validate manager decision
-        if (dto.getStatus() != LeaveStatus.APPROVED
-                && dto.getStatus() != LeaveStatus.REJECTED) {
 
-            log.warn(
-                    "Invalid leave review decision submitted. Request ID: {}",
-                    requestId
-            );
+        // Validate manager decision
+
+        if (dto == null
+                || dto.getStatus() == null
+                || (dto.getStatus() != LeaveStatus.APPROVED
+                && dto.getStatus() != LeaveStatus.REJECTED)) {
 
             throw new BadRequestException(
-                    "Decision must be APPROVED or REJECTED"
+                    "Please select APPROVED or REJECTED"
             );
         }
 
-        if (dto.getStatus() == LeaveStatus.APPROVED) {
 
-            log.info(
-                    "Approving leave request. Request ID: {}",
-                    requestId
-            );
+        // Save manager comment and review time
 
-            Long employeeId = request.getEmployee().getId();
-
-            int startYear = request.getStartDate().getYear();
-            int endYear = request.getEndDate().getYear();
-
-            int totalElDays = 0;
-            int totalLopDays = 0;
-
-            /*
-             * Process the leave request year by year.
-             * Each calendar year has its own EL balance.
-             */
-            for (int leaveYear = startYear;
-                 leaveYear <= endYear;
-                 leaveYear++) {
-
-                final int year = leaveYear;
-
-                // Define the boundaries of this calendar year
-                LocalDate yearStart = LocalDate.of(year, 1, 1);
-                LocalDate yearEnd = LocalDate.of(year, 12, 31);
-
-                // Find the portion of the request belonging to this year
-                LocalDate segmentStart =
-                        request.getStartDate().isAfter(yearStart)
-                                ? request.getStartDate()
-                                : yearStart;
-
-                LocalDate segmentEnd =
-                        request.getEndDate().isBefore(yearEnd)
-                                ? request.getEndDate()
-                                : yearEnd;
-
-                // Count working days for this year's portion
-                int workingDaysForYear =
-                        LeaveCalculationUtil.calculateWorkingDays(
-                                segmentStart,
-                                segmentEnd
-                        );
-
-                // Skip the year if it contains no working days
-                if (workingDaysForYear == 0) {
-                    continue;
-                }
-
-                log.debug(
-                        "Processing leave. Employee ID: {}, Year: {}, Working days: {}",
-                        employeeId,
-                        year,
-                        workingDaysForYear
-                );
-
-                /*
-                 * Find the employee's balance for this year.
-                 * If it does not exist, create a new balance
-                 * with the fixed annual allocation of 18 EL.
-                 */
-                LeaveBalance balance = leaveBalanceRepository
-                        .findByEmployeeIdAndLeaveYear(employeeId, year)
-                        .orElseGet(() -> {
-
-                            log.info(
-                                    "Creating initial leave balance. Employee ID: {}, Year: {}",
-                                    employeeId,
-                                    year
-                            );
-
-                            LeaveBalance newBalance = new LeaveBalance();
-
-                            newBalance.setEmployee(request.getEmployee());
-                            newBalance.setLeaveYear(year);
-                            newBalance.setAllocatedEL(18);
-                            newBalance.setUsedEL(0);
-
-                            return leaveBalanceRepository.saveAndFlush(
-                                    newBalance
-                            );
-                        });
-
-                // Lock this year's balance before updating it
-                balance = leaveBalanceRepository
-                        .findByEmployeeAndYearForUpdate(
-                                employeeId,
-                                year
-                        )
-                        .orElseThrow(() -> new ResourceNotFoundException(
-                                "Leave balance not found for year " + year
-                        ));
-
-                // Calculate EL and LOP for this year
-                int remainingEL = balance.getRemainingEL();
-
-                int elDays = Math.min(
-                        remainingEL,
-                        workingDaysForYear
-                );
-
-                int lopDays = workingDaysForYear - elDays;
-
-                log.debug(
-                        "Yearly allocation calculated. Request ID: {}, Year: {}, EL: {}, LOP: {}",
-                        requestId,
-                        year,
-                        elDays,
-                        lopDays
-                );
-
-                // Deduct EL from this year's balance
-                balance.setUsedEL(
-                        balance.getUsedEL() + elDays
-                );
-
-                leaveBalanceRepository.save(balance);
-
-                // Accumulate the totals for the complete request
-                totalElDays += elDays;
-                totalLopDays += lopDays;
-
-                log.info(
-                        "Yearly leave allocation completed. Request ID: {}, Year: {}, EL: {}, LOP: {}",
-                        requestId,
-                        year,
-                        elDays,
-                        lopDays
-                );
-            }
-
-            // Save the combined EL and LOP totals in the request
-            request.setElDays(totalElDays);
-            request.setLopDays(totalLopDays);
-            request.setStatus(LeaveStatus.APPROVED);
-
-            log.info(
-                    "Leave allocation completed. Request ID: {}, Total EL: {}, Total LOP: {}",
-                    requestId,
-                    totalElDays,
-                    totalLopDays
-            );
-
-        } else {
-
-            // Rejecting a request does not change any leave balance
-            log.info(
-                    "Rejecting leave request. Request ID: {}",
-                    requestId
-            );
-
-            request.setElDays(0);
-            request.setLopDays(0);
-            request.setStatus(LeaveStatus.REJECTED);
-        }
-
-        // Save manager comment and review timestamp
         request.setManagerComment(dto.getManagerComment());
         request.setReviewedAt(LocalDateTime.now());
 
-        LeaveRequest savedRequest = leaveRequestRepository.save(request);
+
+        // ==========================================
+        // REJECT LEAVE REQUEST
+        // ==========================================
+
+        if (dto.getStatus() == LeaveStatus.REJECTED) {
+
+            request.setStatus(LeaveStatus.REJECTED);
+
+            LeaveRequest savedRequest =
+                    leaveRequestRepository.save(request);
+
+            log.info(
+                    "Leave request rejected. Request ID: {}",
+                    requestId
+            );
+
+            return convertToDto(savedRequest);
+        }
+
+// approva the leave request
+
+        Employee employee = request.getEmployee();
+
+        int totalElDays = 0;
+        int totalLopDays = 0;
+
+        int startYear = request.getStartDate().getYear();
+        int endYear = request.getEndDate().getYear();
+
+
+        // Process the leave request year by year
+
+        for (int year = startYear; year <= endYear; year++) {
+
+            LocalDate yearStart = LocalDate.of(year, 1, 1);
+            LocalDate yearEnd = LocalDate.of(year, 12, 31);
+
+            LocalDate segmentStart =
+                    request.getStartDate().isAfter(yearStart)
+                            ? request.getStartDate()
+                            : yearStart;
+
+            LocalDate segmentEnd =
+                    request.getEndDate().isBefore(yearEnd)
+                            ? request.getEndDate()
+                            : yearEnd;
+
+
+            // Calculate working days for the current year
+
+            int yearWorkingDays =
+                    LeaveCalculationUtil.calculateWorkingDays(
+                            segmentStart,
+                            segmentEnd
+                    );
+
+            if (yearWorkingDays == 0) {
+                continue;
+            }
+
+
+            // Find the employee's balance for this year
+
+            Optional<LeaveBalance> existingBalance =
+                    leaveBalanceRepository.findByEmployeeIdAndLeaveYear(
+                            employee.getId(),
+                            year
+                    );
+
+
+            // Create a new yearly balance when one does not exist
+
+            if (existingBalance.isEmpty()) {
+
+                LeaveBalance newBalance = new LeaveBalance();
+
+                newBalance.setEmployee(employee);
+                newBalance.setLeaveYear(year);
+                newBalance.setAllocatedEL(ANNUAL_EL_ALLOCATION);
+                newBalance.setUsedEL(0);
+
+                leaveBalanceRepository.saveAndFlush(newBalance);
+
+                log.info(
+                        "Created leave balance for employee ID: {}, Year: {}",
+                        employee.getId(),
+                        year
+                );
+            }
+
+
+            // Lock the yearly balance before updating it
+
+            Optional<LeaveBalance> lockedBalance =
+                    leaveBalanceRepository.findByEmployeeAndYearForUpdate(
+                            employee.getId(),
+                            year
+                    );
+
+            if (lockedBalance.isEmpty()) {
+
+                throw new ResourceNotFoundException(
+                        "Leave balance not found for year " + year
+                );
+            }
+
+            LeaveBalance balance = lockedBalance.get();
+
+
+            // Calculate available EL and LOP for this year
+
+            int remainingEL = balance.getRemainingEL();
+
+            int elDays = Math.min(remainingEL, yearWorkingDays);
+
+            int lopDays = yearWorkingDays - elDays;
+
+
+            // Update used EL balance
+
+            balance.setUsedEL(balance.getUsedEL() + elDays );
+
+            leaveBalanceRepository.save(balance);
+
+
+            // Accumulate yearly EL and LOP totals
+
+            totalElDays += elDays;
+            totalLopDays += lopDays;
+
+            log.info(
+                    "Yearly leave allocation. Employee ID: {}, Year: {}, Working Days: {}, EL: {}, LOP: {}",
+                    employee.getId(),
+                    year,
+                    yearWorkingDays,
+                    elDays,
+                    lopDays
+            );
+        }
+
+
+        // Save total EL and LOP in the leave request
+
+        request.setElDays(totalElDays);
+        request.setLopDays(totalLopDays);
+
+        request.setStatus(LeaveStatus.APPROVED);
+
+        LeaveRequest savedRequest =
+                leaveRequestRepository.save(request);
 
         log.info(
-                "Leave request reviewed successfully. Request ID: {}, Final status: {}",
-                savedRequest.getId(),
-                savedRequest.getStatus()
+                "Leave request approved. Request ID: {}, Total EL: {}, Total LOP: {}",
+                requestId,
+                totalElDays,
+                totalLopDays
         );
 
         return convertToDto(savedRequest);
     }
 
-    // Retrieve the currently authenticated manager
+
+    //get the current manager for the leave approval request
+
     private Employee getCurrentManager() {
 
         Authentication authentication =
@@ -355,14 +329,10 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
         String email = authentication.getName();
 
-        log.debug("Verifying authenticated manager account");
-
         Employee manager = employeeRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Manager account not found"
                 ));
-
-        log.debug("Manager account retrieved successfully");
 
         if (manager.getUser().getRole() != Role.MANAGER) {
 
@@ -378,7 +348,9 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         return manager;
     }
 
-    // Convert the leave request entity into a response DTO
+
+    //convert the request into dto respons
+
     private LeaveResponseDto convertToDto(LeaveRequest request) {
 
         LeaveResponseDto dto = new LeaveResponseDto();
@@ -399,6 +371,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
         dto.setStartDate(request.getStartDate());
         dto.setEndDate(request.getEndDate());
+
         dto.setTotalDays(request.getTotalDays());
 
         dto.setElDays(request.getElDays());
@@ -406,6 +379,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
         dto.setReason(request.getReason());
         dto.setStatus(request.getStatus());
+
         dto.setManagerComment(request.getManagerComment());
 
         dto.setAppliedAt(request.getAppliedAt());
