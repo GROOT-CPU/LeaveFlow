@@ -1,16 +1,45 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
 
-    
-    //  LOAD EMPLOYEE LEAVE BALANCE
-    
+    // ==========================================
+    // LEAVE YEAR SELECTOR
+    // ==========================================
+
+    const leaveYearSelector =
+        document.getElementById("leaveYearSelector");
+2
+    const selectedYearMessage =
+        document.getElementById("selectedYearMessage");
+
+    const currentYear = new Date().getFullYear();
+
+    // Populate previous, current and next year
+    for (let year = currentYear - 1; year <= currentYear + 1; year++) {
+
+        const option = document.createElement("option");
+
+        option.value = year;
+        option.textContent = year;
+
+        leaveYearSelector.appendChild(option);
+    }
+
+    // Select current year by default
+    leaveYearSelector.value = currentYear;
+
+
+    // ==========================================
+    // LOAD EMPLOYEE LEAVE BALANCE
+    // ==========================================
 
     async function loadLeaveBalance() {
+
+        const selectedYear = leaveYearSelector.value;
 
         try {
 
             const balance = await apiRequest(
-                "/api/leaves/balance/my-balance"
+                `/api/leaves/balance/my-balance?year=${selectedYear}`
             );
 
             document.getElementById("availableBalance").textContent =
@@ -22,20 +51,34 @@ document.addEventListener("DOMContentLoaded", async function () {
             document.getElementById("allocatedBalance").textContent =
                 balance.allocatedEL ?? "--";
 
+            selectedYearMessage.textContent =
+                `Showing leave balance for ${selectedYear}`;
+
+            selectedYearMessage.style.color = "#16a34a";
+
         } catch (error) {
 
             document.getElementById("dashboardMessage").textContent =
                 error.message;
 
+            selectedYearMessage.textContent =
+                `Unable to load balance for ${selectedYear}`;
+
+            selectedYearMessage.style.color = "#dc2626";
+
         }
     }
 
+    // Load balance when year changes
+    leaveYearSelector.addEventListener("change", loadLeaveBalance);
+
+    // Load current year's balance initially
     await loadLeaveBalance();
 
 
-    
+    // ==========================================
     // LOGOUT
-    
+    // ==========================================
 
     document.getElementById("logoutButton").addEventListener(
         "click",
@@ -43,9 +86,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     );
 
 
-  
+    // ==========================================
     // LEAVE FORM CONTROLS
-    
+    // ==========================================
 
     const applyLeaveButton =
         document.getElementById("applyLeaveButton");
@@ -82,9 +125,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
 
-  
-    //  submite leave application
-    
+    // ==========================================
+    // SUBMIT LEAVE APPLICATION
+    // ==========================================
 
     leaveForm.addEventListener("submit", async function (event) {
 
@@ -134,7 +177,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             leaveForm.reset();
 
+            // Refresh the currently selected year's balance
             await loadLeaveBalance();
+
             await loadLeaveHistory();
 
         } catch (error) {
@@ -152,9 +197,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
 
-    
+    // ==========================================
     // LOAD EMPLOYEE LEAVE HISTORY
-   
+    // ==========================================
 
     async function loadLeaveHistory() {
 
@@ -251,9 +296,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
 
-   
-    // HISTORY BUTTONS
-
+    //HISTORY BUTTONS
+    
 
     document.getElementById("viewHistoryButton")
         .addEventListener("click", function () {

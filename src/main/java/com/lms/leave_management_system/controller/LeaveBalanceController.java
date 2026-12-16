@@ -20,12 +20,13 @@ public class LeaveBalanceController {
     }
 
     @GetMapping("/my-balance")
-    public ResponseEntity<LeaveBalanceDto> getMyLeaveBalance() {
+    public ResponseEntity<LeaveBalanceDto> getMyLeaveBalance(
+            @RequestParam(required = false) Integer year
+    ) {
 
         LeaveBalanceDto balance =
-                leaveBalanceService.getMyLeaveBalance();
+                leaveBalanceService.getMyLeaveBalance(year);
 
         return ResponseEntity.ok(balance);
     }
 }
-

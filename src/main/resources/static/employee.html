@@ -8,8 +8,9 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
+
     <script src="js/api.js"></script>
-<script src="js/employee.js"></script>
+    <script src="js/employee.js" defer></script>
 </head>
 
 <body>
@@ -32,6 +33,20 @@
             <p>Welcome! Manage your leave applications and balance here.</p>
         </section>
 
+        <!-- Leave Year Selector -->
+        <section class="dashboard-section">
+            <div class="form-group">
+                <label for="leaveYearSelector">Select Leave Year</label>
+
+                <select id="leaveYearSelector">
+                    <!-- JavaScript will populate the years -->
+                </select>
+            </div>
+
+            <p id="selectedYearMessage"></p>
+        </section>
+
+        <!-- Leave Balance Cards -->
         <section class="dashboard-cards">
 
             <article class="dashboard-card">
@@ -54,6 +69,7 @@
 
         </section>
 
+        <!-- Leave Management -->
         <section class="dashboard-section">
             <h2>Leave Management</h2>
 
@@ -169,7 +185,6 @@
             </div>
 
         </section>
-
 
         <p id="dashboardMessage"></p>
 

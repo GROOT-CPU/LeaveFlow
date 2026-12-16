@@ -23,6 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -66,7 +67,7 @@ class LeaveBalanceServiceImplTest {
                 UsernamePasswordAuthenticationToken.authenticated(
                         "employee@test.com",
                         null,
-                        java.util.Collections.emptyList()
+                        Collections.emptyList()
                 );
 
         SecurityContextHolder.getContext()
@@ -81,6 +82,7 @@ class LeaveBalanceServiceImplTest {
         SecurityContextHolder.clearContext();
     }
 
+    // Test 1: Retrieve current-year balance.
     @Test
     void shouldReturnExistingCurrentYearBalance() {
 
@@ -95,7 +97,7 @@ class LeaveBalanceServiceImplTest {
         )).thenReturn(Optional.of(balance));
 
         LeaveBalanceDto result =
-                leaveBalanceService.getMyLeaveBalance();
+                leaveBalanceService.getMyLeaveBalance(null);
 
         assertNotNull(result);
         assertEquals(currentYear, result.getLeaveYear());
@@ -107,6 +109,36 @@ class LeaveBalanceServiceImplTest {
                 .save(any(LeaveBalance.class));
     }
 
+    // Test 2: Retrieve a specifically selected year.
+    @Test
+    void shouldReturnBalanceForSelectedYear() {
+
+        int selectedYear = 2027;
+
+        LeaveBalance balance = new LeaveBalance();
+        balance.setEmployee(employee);
+        balance.setLeaveYear(selectedYear);
+        balance.setAllocatedEL(18);
+        balance.setUsedEL(1);
+
+        when(leaveBalanceRepository.findByEmployeeIdAndLeaveYear(
+                2L, selectedYear
+        )).thenReturn(Optional.of(balance));
+
+        LeaveBalanceDto result =
+                leaveBalanceService.getMyLeaveBalance(selectedYear);
+
+        assertNotNull(result);
+        assertEquals(2027, result.getLeaveYear());
+        assertEquals(18, result.getAllocatedEL());
+        assertEquals(1, result.getUsedEL());
+        assertEquals(17, result.getRemainingEL());
+
+        verify(leaveBalanceRepository, never())
+                .save(any(LeaveBalance.class));
+    }
+
+    // Test 3: Create a new balance when one does not exist.
     @Test
     void shouldCreateNewBalanceWith18ELWhenCurrentYearBalanceDoesNotExist() {
 
@@ -118,7 +150,7 @@ class LeaveBalanceServiceImplTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         LeaveBalanceDto result =
-                leaveBalanceService.getMyLeaveBalance();
+                leaveBalanceService.getMyLeaveBalance(null);
 
         assertNotNull(result);
         assertEquals(currentYear, result.getLeaveYear());
@@ -126,9 +158,11 @@ class LeaveBalanceServiceImplTest {
         assertEquals(0, result.getUsedEL());
         assertEquals(18, result.getRemainingEL());
 
-        verify(leaveBalanceRepository).save(any(LeaveBalance.class));
+        verify(leaveBalanceRepository)
+                .save(any(LeaveBalance.class));
     }
 
+    // Test 4: Managers cannot access employee leave balances.
     @Test
     void shouldRejectManagerFromViewingEmployeeLeaveBalance() {
 
@@ -141,7 +175,7 @@ class LeaveBalanceServiceImplTest {
 
         assertThrows(
                 BadRequestException.class,
-                () -> leaveBalanceService.getMyLeaveBalance()
+                () -> leaveBalanceService.getMyLeaveBalance(null)
         );
 
         verify(leaveBalanceRepository, never())

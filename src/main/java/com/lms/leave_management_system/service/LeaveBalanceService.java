@@ -5,5 +5,6 @@ import com.lms.leave_management_system.dto.LeaveBalanceDto;
 
 public interface LeaveBalanceService {
 
-    LeaveBalanceDto getMyLeaveBalance();
+    LeaveBalanceDto getMyLeaveBalance(Integer year);
+
 }
