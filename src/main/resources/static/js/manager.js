@@ -1,9 +1,9 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // =================================
+   
     // GET HTML ELEMENTS
-    // =================================
+   
 
     const requestsBody =
         document.getElementById("managerRequestsBody");
@@ -26,9 +26,8 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedRequestId = null;
 
 
-    // =================================
     // IDENTIFY MANAGER TABLE
-    // =================================
+
 
     const managerTable = requestsBody.closest("table");
 
@@ -37,17 +36,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =================================
+   
     // LOGOUT
-    // =================================
+
 
     document.getElementById("logoutButton")
         .addEventListener("click", logout);
 
 
-    // =================================
+   
     // LOAD TEAM LEAVE REQUESTS
-    // =================================
+ 
 
     async function loadLeaveRequests() {
 
@@ -142,10 +141,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 });
 
-
-                // =================================
                 // ACTION COLUMN
-                // =================================
+         
 
                 const actionCell = document.createElement("td");
 
@@ -195,9 +192,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =================================
     // OPEN REVIEW FORM
-    // =================================
+ 
 
     function openReviewForm(leave) {
 
@@ -221,9 +217,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =================================
     // CANCEL REVIEW
-    // =================================
+    
 
     document.getElementById("cancelReviewButton")
         .addEventListener("click", function () {
@@ -239,9 +234,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-    // =================================
+   
     // SUBMIT APPROVE / REJECT DECISION
-    // =================================
+    
 
     reviewForm.addEventListener("submit", async function (event) {
 
@@ -325,9 +320,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // =================================
+
     // FILTER AND REFRESH BUTTONS
-    // =================================
+
 
     statusFilter.addEventListener(
         "change",
@@ -338,9 +333,9 @@ document.addEventListener("DOMContentLoaded", function () {
         .addEventListener("click", loadLeaveRequests);
 
 
-    // =================================
+    
     // INITIAL LOAD
-    // =================================
+    
 
     loadLeaveRequests();
 

@@ -145,9 +145,10 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         request.setReviewedAt(LocalDateTime.now());
 
 
-        // ==========================================
-        // REJECT LEAVE REQUEST
-        // ==========================================
+        
+        // reject the leave request
+        
+
 
         if (dto.getStatus() == LeaveStatus.REJECTED) {
 
