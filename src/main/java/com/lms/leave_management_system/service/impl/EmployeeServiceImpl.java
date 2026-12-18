@@ -208,6 +208,72 @@ public class EmployeeServiceImpl implements EmployeeService {
         return convertToDto(employee);
     }
 
+    // Change manager of an existing employee
+    @Override
+    public void changeEmployeeManager(Long employeeId, Long managerId) {
+
+        log.info(
+                "Manager reassignment requested for employee ID: {}",
+                employeeId
+        );
+
+        // Find existing employee
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with ID: " + employeeId
+                ));
+
+        // Only employees can be assigned to another manager
+        if (employee.getUser().getRole() != Role.EMPLOYEE) {
+
+            throw new BadRequestException(
+                    "Only employee accounts can be reassigned"
+            );
+        }
+
+        // Find new manager
+        Employee newManager = employeeRepository.findById(managerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Selected manager not found"
+                ));
+
+        // Validate manager role
+        if (newManager.getUser().getRole() != Role.MANAGER) {
+
+            throw new BadRequestException(
+                    "Selected account is not a manager"
+            );
+        }
+
+        // Validate manager account status
+        if (!newManager.getUser().isEnabled()) {
+
+            throw new BadRequestException(
+                    "Cannot assign an inactive manager"
+            );
+        }
+
+        // Prevent assigning the same manager
+        if (employee.getManager() != null &&
+                employee.getManager().getId().equals(newManager.getId())) {
+
+            throw new BadRequestException(
+                    "Employee is already assigned to this manager"
+            );
+        }
+
+        // Update only the manager relationship
+        employee.setManager(newManager);
+
+        employeeRepository.save(employee);
+
+        log.info(
+                "Employee ID: {} reassigned to manager ID: {}",
+                employeeId,
+                managerId
+        );
+    }
+
     // Deactivate employee account
     @Override
     public void deactivateEmployee(Long employeeId) {
@@ -255,6 +321,22 @@ public class EmployeeServiceImpl implements EmployeeService {
 
                 throw new BadRequestException(
                         "The last active admin account cannot be deactivated"
+                );
+            }
+        }
+
+        // Prevent manager deactivation while employees are assigned
+        if (user.getRole() == Role.MANAGER) {
+
+            List<Employee> assignedEmployees =
+                    employeeRepository.findByManagerId(employeeId);
+
+            if (!assignedEmployees.isEmpty()) {
+
+                throw new BadRequestException(
+                        "Cannot deactivate manager. Reassign all "
+                                + assignedEmployees.size()
+                                + " assigned employees first."
                 );
             }
         }

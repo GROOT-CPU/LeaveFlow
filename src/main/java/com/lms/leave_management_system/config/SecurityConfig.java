@@ -106,11 +106,21 @@ public class SecurityConfig {
                     "/api/employees/**"
                 ).hasRole("ADMIN")
 
+                // Change an existing employee's manager - Admin only
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/api/employees/*/manager"
+                ).hasRole("ADMIN")
+
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/employees/*/activate",
                     "/api/employees/*/deactivate"
                 ).hasRole("ADMIN")
+
+                // Smart Manager Reassignment - Admin only
+                .requestMatchers("/api/manager-reassignment/**")
+                    .hasRole("ADMIN")
 
                 .requestMatchers("/api/manager/**")
                     .hasRole("MANAGER")

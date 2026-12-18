@@ -1,6 +1,7 @@
 
 package com.lms.leave_management_system.controller;
 
+import com.lms.leave_management_system.dto.ChangeEmployeeManagerDto;
 import com.lms.leave_management_system.dto.EmployeeRegistrationDto;
 import com.lms.leave_management_system.dto.EmployeeResponseDto;
 import com.lms.leave_management_system.service.EmployeeService;
@@ -47,6 +48,20 @@ public class EmployeeController {
 
         return ResponseEntity.ok(
                 employeeService.getEmployeeById(employeeId));
+    }
+
+    // Change manager of an existing employee
+    @PutMapping("/{employeeId}/manager")
+    public ResponseEntity<Void> changeEmployeeManager(
+            @PathVariable Long employeeId,
+            @Valid @RequestBody ChangeEmployeeManagerDto dto) {
+
+        employeeService.changeEmployeeManager(
+                employeeId,
+                dto.getManagerId()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 
     // Deactivate an account

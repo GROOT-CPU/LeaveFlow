@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "adminHome",
         "employeeManagement",
         "employeeListSection",
+        "managerReassignment",
         "registrationSection",
         "employeeDetailsSection"
     ];
@@ -74,6 +75,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 ]);
 
                 setActiveLink("employeeManagement");
+
+                return;
+            }
+
+            // Manager Reassignment
+            if (targetId === "managerReassignment") {
+
+                showSections([
+                    "managerReassignment"
+                ]);
+
+                setActiveLink("managerReassignment");
 
                 return;
             }

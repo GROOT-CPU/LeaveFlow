@@ -18,5 +18,7 @@ public interface EmployeeService {
 
     void activateEmployee(Long employeeId);
 
-    
+    // Change manager of an existing employee
+    void changeEmployeeManager(Long employeeId, Long managerId);
+
 }

@@ -39,6 +39,11 @@
                 Employees
             </a>
 
+            <a href="#managerReassignment" class="nav-link">
+                <span class="nav-icon">⇄</span>
+                Manager Reassignment
+            </a>
+
             <a href="#registrationSection"
                class="nav-link"
                id="navRegisterEmployee">
@@ -99,8 +104,6 @@
                 </div>
 
             </div>
-
-            <p id="adminMessage" aria-live="polite"></p>
 
         </section>
 
@@ -163,6 +166,182 @@
 
             </div>
 
+            <!-- MANAGER DEACTIVATION WARNING -->
+            <p id="adminMessage"
+               aria-live="polite"
+               role="alert"></p>
+
+        </section>
+
+
+        <!-- SMART MANAGER REASSIGNMENT -->
+        <section class="dashboard-section"
+                 id="managerReassignment"
+                 hidden>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Smart Manager Reassignment</h2>
+
+                    <p>
+                        Reassign employees from any manager to another
+                        active manager before deactivation or whenever needed.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshReassignmentButton"
+                    class="secondary-button"
+                >
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+            <p id="reassignmentMessage"
+               aria-live="polite"></p>
+
+
+            <!-- MANAGERS REQUIRING REASSIGNMENT -->
+            <div class="table-container">
+
+                <h3>Managers Requiring Reassignment</h3>
+
+                <table class="leave-table">
+
+                    <thead>
+                        <tr>
+                            <th>Manager ID</th>
+                            <th>Manager (Status)</th>
+                            <th>Assigned Employees</th>
+                            <th>Pending Requests</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inactiveManagersBody">
+
+                        <tr>
+                            <td colspan="5">
+                                Loading managers with assigned employees...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- REASSIGNMENT FORM -->
+            <div id="reassignmentFormSection" hidden>
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>Reassign All Assigned Employees</h3>
+
+                        <p id="selectedInactiveManager"></p>
+                    </div>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="leave-table">
+
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Employee Code</th>
+                                <th>Employee Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Selection</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="reassignmentEmployeesBody">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="replacementManagerId">
+                        Select Active Replacement Manager *
+                    </label>
+
+                    <select id="replacementManagerId" required>
+
+                        <option value="">
+                            Select replacement manager
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="dashboard-actions">
+
+                    <button
+                        type="button"
+                        id="reassignEmployeesButton"
+                        class="primary-button"
+                    >
+                        Reassign All Employees
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelReassignmentButton"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- REASSIGNMENT HISTORY -->
+            <div class="table-container">
+
+                <h3>Manager Reassignment History</h3>
+
+                <table class="leave-table">
+
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Previous Manager</th>
+                            <th>New Manager</th>
+                            <th>Reassigned By</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reassignmentHistoryBody">
+
+                        <tr>
+                            <td colspan="5">
+                                Loading reassignment history...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </section>
 
 
@@ -202,7 +381,6 @@
 
                     </div>
 
-
                     <div class="form-group">
 
                         <label for="employeeName">
@@ -218,7 +396,6 @@
 
                     </div>
 
-
                     <div class="form-group">
 
                         <label for="employeeEmail">
@@ -233,7 +410,6 @@
                         >
 
                     </div>
-
 
                     <div class="form-group">
 
@@ -251,7 +427,6 @@
 
                     </div>
 
-
                     <div class="form-group">
 
                         <label for="department">
@@ -265,7 +440,6 @@
                         >
 
                     </div>
-
 
                     <div class="form-group">
 
@@ -283,7 +457,6 @@
                         </select>
 
                     </div>
-
 
                     <div class="form-group"
                          id="managerField"
@@ -303,10 +476,8 @@
 
                 </div>
 
-
                 <p id="registrationMessage"
                    aria-live="polite"></p>
-
 
                 <div class="dashboard-actions">
 
