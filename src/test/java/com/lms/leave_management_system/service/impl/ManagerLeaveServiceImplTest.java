@@ -30,7 +30,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -65,14 +64,18 @@ class ManagerLeaveServiceImplTest {
         manager = new Employee();
         manager.setId(1L);
         manager.setEmployeeName("Test Manager");
-        manager.setEmail("manager@test.com");
         manager.setUser(managerUser);
+
+        User employeeUser = new User();
+        employeeUser.setEmail("employee@test.com");
+        employeeUser.setRole(Role.EMPLOYEE);
+        employeeUser.setEnabled(true);
 
         employee = new Employee();
         employee.setId(2L);
         employee.setEmployeeName("Test Employee");
         employee.setEmployeeCode("EMP001");
-        employee.setEmail("employee@test.com");
+        employee.setUser(employeeUser);
 
         request = new LeaveRequest();
         request.setId(100L);
@@ -90,26 +93,28 @@ class ManagerLeaveServiceImplTest {
         balance.setLeaveYear(2026);
         balance.setAllocatedEL(18);
         balance.setUsedEL(0);
+        balance.setUsedLOP(0);
 
         SecurityContextHolder.clearContext();
 
-UsernamePasswordAuthenticationToken authentication =
-        UsernamePasswordAuthenticationToken.authenticated(
-                "manager@test.com",
-                null,
-                java.util.Collections.emptyList()
-        );
+        UsernamePasswordAuthenticationToken authentication =
+                UsernamePasswordAuthenticationToken.authenticated(
+                        "manager@test.com",
+                        null,
+                        java.util.Collections.emptyList()
+                );
 
-SecurityContextHolder.getContext().setAuthentication(authentication);
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
 
-       lenient().when(employeeRepository.findByEmail("manager@test.com"))
-        .thenReturn(Optional.of(manager));
+        lenient().when(employeeRepository.findByUser_Email("manager@test.com"))
+                .thenReturn(Optional.of(manager));
 
-lenient().when(leaveRequestRepository.findById(100L))
-        .thenReturn(Optional.of(request));
+        lenient().when(leaveRequestRepository.findByIdForUpdate(100L))
+                .thenReturn(Optional.of(request));
 
-lenient().when(leaveRequestRepository.save(any(LeaveRequest.class)))
-        .thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(leaveRequestRepository.save(any(LeaveRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @AfterEach
@@ -211,33 +216,31 @@ lenient().when(leaveRequestRepository.save(any(LeaveRequest.class)))
                 .save(any(LeaveBalance.class));
     }
 
-    
     @Test
-void shouldRejectReviewByAnotherManager() {
+    void shouldRejectReviewByAnotherManager() {
 
-    User anotherManagerUser = new User();
-    anotherManagerUser.setEmail("anothermanager@test.com");
-    anotherManagerUser.setRole(Role.MANAGER);
-    anotherManagerUser.setEnabled(true);
+        User anotherManagerUser = new User();
+        anotherManagerUser.setEmail("anothermanager@test.com");
+        anotherManagerUser.setRole(Role.MANAGER);
+        anotherManagerUser.setEnabled(true);
 
-    Employee anotherManager = new Employee();
-    anotherManager.setId(99L);
-    anotherManager.setEmployeeName("Another Manager");
-    anotherManager.setEmail("anothermanager@test.com");
-    anotherManager.setUser(anotherManagerUser);
+        Employee anotherManager = new Employee();
+        anotherManager.setId(99L);
+        anotherManager.setEmployeeName("Another Manager");
+        anotherManager.setUser(anotherManagerUser);
 
-    when(employeeRepository.findByEmail("manager@test.com"))
-            .thenReturn(Optional.of(anotherManager));
+        when(employeeRepository.findByUser_Email("manager@test.com"))
+                .thenReturn(Optional.of(anotherManager));
 
-    LeaveReviewDto dto = new LeaveReviewDto();
-    dto.setStatus(LeaveStatus.APPROVED);
+        LeaveReviewDto dto = new LeaveReviewDto();
+        dto.setStatus(LeaveStatus.APPROVED);
 
-    assertThrows(
-            BadRequestException.class,
-            () -> managerLeaveService.reviewLeaveRequest(100L, dto)
-    );
+        assertThrows(
+                BadRequestException.class,
+                () -> managerLeaveService.reviewLeaveRequest(100L, dto)
+        );
 
-    verify(leaveBalanceRepository, never())
-            .save(any(LeaveBalance.class));
-}
+        verify(leaveBalanceRepository, never())
+                .save(any(LeaveBalance.class));
+    }
 }

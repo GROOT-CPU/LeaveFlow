@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Employee Dashboard | LeaveFlow</title>
 
     <link rel="stylesheet" href="css/style.css">
@@ -11,118 +12,237 @@
 
     <script src="js/api.js"></script>
     <script src="js/employee.js" defer></script>
+    <script src="js/dashboard-nav.js" defer></script>
 </head>
 
 <body>
 
+    <!-- Main Navigation -->
     <header class="dashboard-header">
-        <div class="dashboard-brand">
+
+        <a href="#dashboardHome" class="dashboard-brand">
             <div class="brand-icon">L</div>
             <span>LeaveFlow</span>
-        </div>
+        </a>
+
+        <nav class="dashboard-nav" aria-label="Main navigation">
+
+            <a href="#dashboardHome" class="nav-link active">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="#leaveBalance" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Leave Balance
+            </a>
+
+            <a href="#leaveManagement" class="nav-link" id="navApplyLeave">
+                <span class="nav-icon">＋</span>
+                Apply Leave
+            </a>
+
+            <a href="#leaveHistorySection" class="nav-link">
+                <span class="nav-icon">◷</span>
+                Leave History
+            </a>
+
+        </nav>
 
         <button id="logoutButton" class="logout-button">
-            Logout
+            <span>↪</span> Logout
         </button>
+
     </header>
 
     <main class="dashboard-container">
 
-        <section class="dashboard-welcome">
-            <h1>Employee Dashboard</h1>
-            <p>Welcome! Manage your leave applications and balance here.</p>
+        <!-- Dashboard Home -->
+        <section class="dashboard-welcome" id="dashboardHome">
+
+            <div>
+                <span class="welcome-label">EMPLOYEE PORTAL</span>
+
+                <h1>Welcome to LeaveFlow</h1>
+
+                <p>
+                    Manage your leave applications and track your
+                    leave balance in one place.
+                </p>
+            </div>
+
+            <div class="welcome-decoration">
+                <span>LF</span>
+            </div>
+
         </section>
 
-        <!-- Leave Year Selector -->
-        <section class="dashboard-section">
-            <div class="form-group">
-                <label for="leaveYearSelector">Select Leave Year</label>
+        <!-- Leave Year Selection -->
+        <section class="dashboard-section year-section"
+                 id="leaveYearSection"
+                 hidden>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Leave Overview</h2>
+                    <p>Choose a year to view your leave balance.</p>
+                </div>
+            </div>
+
+            <div class="form-group year-selector-group">
+
+                <label for="leaveYearSelector">Leave Year</label>
 
                 <select id="leaveYearSelector">
-                    <!-- JavaScript will populate the years -->
+                    <!-- JavaScript populates years -->
                 </select>
+
             </div>
 
             <p id="selectedYearMessage"></p>
+
         </section>
 
-        <!-- Leave Balance Cards -->
-        <section class="dashboard-cards">
+        <!-- Leave Balance -->
+        <section class="dashboard-cards" id="leaveBalance" hidden>
 
-            <article class="dashboard-card">
+            <!-- Available EL -->
+            <article class="dashboard-card balance-card available-card">
+
+                <div class="balance-card-top">
+                    <span class="balance-icon">✓</span>
+                    <span class="balance-tag">AVAILABLE</span>
+                </div>
+
                 <h3>Available EL Balance</h3>
                 <p id="availableBalance">--</p>
-                <span>Days remaining</span>
+                <span class="balance-description">Days remaining</span>
+
             </article>
 
-            <article class="dashboard-card">
+            <!-- Used EL -->
+            <article class="dashboard-card balance-card used-card">
+
+                <div class="balance-card-top">
+                    <span class="balance-icon">◷</span>
+                    <span class="balance-tag">USED</span>
+                </div>
+
                 <h3>Used EL</h3>
                 <p id="usedBalance">--</p>
-                <span>Days used</span>
+                <span class="balance-description">Days used</span>
+
             </article>
 
-            <article class="dashboard-card">
+            <!-- Allocated EL -->
+            <article class="dashboard-card balance-card allocated-card">
+
+                <div class="balance-card-top">
+                    <span class="balance-icon">▦</span>
+                    <span class="balance-tag">ANNUAL</span>
+                </div>
+
                 <h3>Allocated EL</h3>
                 <p id="allocatedBalance">--</p>
-                <span>Annual allocation</span>
+                <span class="balance-description">Annual allocation</span>
+
+            </article>
+
+            <!-- Used LOP -->
+            <article class="dashboard-card balance-card lop-card">
+
+                <div class="balance-card-top">
+                    <span class="balance-icon">!</span>
+                    <span class="balance-tag">LOP</span>
+                </div>
+
+                <h3>Used LOP</h3>
+                <p id="usedLopBalance">--</p>
+                <span class="balance-description">Loss of Pay days</span>
+
             </article>
 
         </section>
 
-        <!-- Leave Management -->
-        <section class="dashboard-section">
-            <h2>Leave Management</h2>
+        <!-- Apply Leave -->
+        <section class="dashboard-section management-section"
+                 id="leaveManagement"
+                 hidden>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Leave Management</h2>
+                    <p>
+                        Submit a new leave request or check your
+                        previous applications.
+                    </p>
+                </div>
+            </div>
 
             <div class="dashboard-actions">
+
                 <button id="applyLeaveButton" class="primary-button">
-                    Apply for Leave
+                    <span>＋</span> Apply for Leave
                 </button>
 
                 <button id="viewHistoryButton" class="secondary-button">
-                    View Leave History
+                    <span>◷</span> View Leave History
                 </button>
+
             </div>
+
         </section>
 
         <!-- Leave Application Form -->
-        <section id="leaveFormSection" class="dashboard-section" hidden>
+        <section id="leaveFormSection"
+                 class="dashboard-section form-section"
+                 hidden>
 
-            <h2>Apply for Leave</h2>
+            <div class="section-heading">
+                <div>
+                    <h2>Apply for Leave</h2>
+                    <p>Enter your leave dates and reason below.</p>
+                </div>
+            </div>
 
             <form id="leaveForm">
 
-                <div class="form-group">
-                    <label for="startDate">Start Date</label>
-                    <input
-                        type="date"
-                        id="startDate"
-                        required
-                    >
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+
                 </div>
 
                 <div class="form-group">
-                    <label for="endDate">End Date</label>
-                    <input
-                        type="date"
-                        id="endDate"
-                        required
-                    >
-                </div>
 
-                <div class="form-group">
                     <label for="reason">Reason for Leave</label>
+
                     <textarea
                         id="reason"
                         rows="4"
                         maxlength="500"
-                        placeholder="Enter your reason for leave"
+                        placeholder="Briefly explain your reason for leave..."
                         required
                     ></textarea>
+
+                    <span class="input-hint">
+                        Maximum 500 characters.
+                    </span>
+
                 </div>
 
-                <p id="leaveFormMessage"></p>
+                <p id="leaveFormMessage" aria-live="polite"></p>
 
                 <div class="dashboard-actions">
+
                     <button type="submit" class="primary-button">
                         Submit Application
                     </button>
@@ -134,28 +254,36 @@
                     >
                         Cancel
                     </button>
+
                 </div>
 
             </form>
 
         </section>
 
-        <!-- Leave History Section -->
-        <section id="leaveHistorySection" class="dashboard-section">
+        <!-- Leave History -->
+        <section id="leaveHistorySection"
+                 class="dashboard-section history-section"
+                 hidden>
 
             <div class="history-header">
-                <h2>My Leave History</h2>
+
+                <div>
+                    <h2>My Leave History</h2>
+                    <p>Track the status of your leave applications.</p>
+                </div>
 
                 <button
                     type="button"
                     id="refreshHistoryButton"
                     class="secondary-button"
                 >
-                    Refresh
+                    ↻ Refresh
                 </button>
+
             </div>
 
-            <p id="historyMessage"></p>
+            <p id="historyMessage" aria-live="polite"></p>
 
             <div class="table-wrapper">
 
@@ -175,9 +303,11 @@
                     </thead>
 
                     <tbody id="leaveHistoryBody">
+
                         <tr>
                             <td colspan="8">Loading leave history...</td>
                         </tr>
+
                     </tbody>
 
                 </table>
@@ -186,7 +316,11 @@
 
         </section>
 
-        <p id="dashboardMessage"></p>
+        <p id="dashboardMessage" aria-live="polite"></p>
+
+        <footer class="dashboard-footer">
+            <p>© 2026 LeaveFlow. Leave management made simple.</p>
+        </footer>
 
     </main>
 

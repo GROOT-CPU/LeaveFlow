@@ -25,6 +25,10 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    // One user has one employee profile
+    @OneToOne(mappedBy = "user")
+    private Employee employee;
+
     public User() {
     }
 
@@ -66,5 +70,13 @@ public class User {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
     }
 }

@@ -58,7 +58,6 @@ class LeaveBalanceServiceImplTest {
         employee = new Employee();
         employee.setId(2L);
         employee.setEmployeeName("Test Employee");
-        employee.setEmail("employee@test.com");
         employee.setUser(user);
 
         SecurityContextHolder.clearContext();
@@ -73,7 +72,7 @@ class LeaveBalanceServiceImplTest {
         SecurityContextHolder.getContext()
                 .setAuthentication(authentication);
 
-        when(employeeRepository.findByEmail("employee@test.com"))
+        when(employeeRepository.findByUser_Email("employee@test.com"))
                 .thenReturn(Optional.of(employee));
     }
 

@@ -37,6 +37,8 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             LoggerFactory.getLogger(ManagerLeaveServiceImpl.class);
 
     private static final int ANNUAL_EL_ALLOCATION = 18;
+    private static final int MIN_LEAVE_YEAR = 2000;
+    private static final int MAX_LEAVE_YEAR = 2100;
 
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
@@ -52,8 +54,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         this.leaveBalanceRepository = leaveBalanceRepository;
     }
 
-
-    //get team leave request
+    // Get team leave requests
     @Override
     @Transactional(readOnly = true)
     public List<LeaveResponseDto> getTeamLeaveRequests(
@@ -78,9 +79,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
                 .toList();
     }
 
-
-    //review the leave request
-
+    // Review the leave request
     @Override
     public LeaveResponseDto reviewLeaveRequest(
             Long requestId,
@@ -94,14 +93,12 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
         Employee manager = getCurrentManager();
 
-        LeaveRequest request = leaveRequestRepository.findById(requestId)
+        LeaveRequest request = leaveRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Leave request not found"
                 ));
 
-
         // Verify manager ownership
-
         if (request.getManager() == null
                 || !request.getManager().getId().equals(manager.getId())) {
 
@@ -115,9 +112,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             );
         }
 
-
         // Only pending requests can be reviewed
-
         if (request.getStatus() != LeaveStatus.PENDING) {
 
             throw new BadRequestException(
@@ -125,9 +120,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             );
         }
 
-
         // Validate manager decision
-
         if (dto == null
                 || dto.getStatus() == null
                 || (dto.getStatus() != LeaveStatus.APPROVED
@@ -138,18 +131,11 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             );
         }
 
-
         // Save manager comment and review time
-
         request.setManagerComment(dto.getManagerComment());
         request.setReviewedAt(LocalDateTime.now());
 
-
-        
-        // reject the leave request
-        
-
-
+        // Reject the leave request
         if (dto.getStatus() == LeaveStatus.REJECTED) {
 
             request.setStatus(LeaveStatus.REJECTED);
@@ -165,8 +151,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             return convertToDto(savedRequest);
         }
 
-// approva the leave request
-
+        // Approve the leave request
         Employee employee = request.getEmployee();
 
         int totalElDays = 0;
@@ -175,9 +160,15 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         int startYear = request.getStartDate().getYear();
         int endYear = request.getEndDate().getYear();
 
+        // Defence in depth: never create balance rows for absurd years
+        if (startYear < MIN_LEAVE_YEAR || endYear > MAX_LEAVE_YEAR) {
+            throw new BadRequestException(
+                    "Leave dates must be between " + MIN_LEAVE_YEAR
+                            + " and " + MAX_LEAVE_YEAR
+            );
+        }
 
         // Process the leave request year by year
-
         for (int year = startYear; year <= endYear; year++) {
 
             LocalDate yearStart = LocalDate.of(year, 1, 1);
@@ -193,9 +184,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
                             ? request.getEndDate()
                             : yearEnd;
 
-
             // Calculate working days for the current year
-
             int yearWorkingDays =
                     LeaveCalculationUtil.calculateWorkingDays(
                             segmentStart,
@@ -206,18 +195,14 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
                 continue;
             }
 
-
             // Find the employee's balance for this year
-
             Optional<LeaveBalance> existingBalance =
                     leaveBalanceRepository.findByEmployeeIdAndLeaveYear(
                             employee.getId(),
                             year
                     );
 
-
             // Create a new yearly balance when one does not exist
-
             if (existingBalance.isEmpty()) {
 
                 LeaveBalance newBalance = new LeaveBalance();
@@ -226,6 +211,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
                 newBalance.setLeaveYear(year);
                 newBalance.setAllocatedEL(ANNUAL_EL_ALLOCATION);
                 newBalance.setUsedEL(0);
+                newBalance.setUsedLOP(0);
 
                 leaveBalanceRepository.saveAndFlush(newBalance);
 
@@ -236,9 +222,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
                 );
             }
 
-
             // Lock the yearly balance before updating it
-
             Optional<LeaveBalance> lockedBalance =
                     leaveBalanceRepository.findByEmployeeAndYearForUpdate(
                             employee.getId(),
@@ -254,25 +238,27 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
             LeaveBalance balance = lockedBalance.get();
 
-
             // Calculate available EL and LOP for this year
-
             int remainingEL = balance.getRemainingEL();
 
             int elDays = Math.min(remainingEL, yearWorkingDays);
 
             int lopDays = yearWorkingDays - elDays;
 
-
             // Update used EL balance
+            balance.setUsedEL(balance.getUsedEL() + elDays);
 
-            balance.setUsedEL(balance.getUsedEL() + elDays );
+            // NEW: Update used LOP balance for this calendar year
+            int currentUsedLOP =
+                    balance.getUsedLOP() == null
+                            ? 0
+                            : balance.getUsedLOP();
+
+            balance.setUsedLOP(currentUsedLOP + lopDays);
 
             leaveBalanceRepository.save(balance);
 
-
             // Accumulate yearly EL and LOP totals
-
             totalElDays += elDays;
             totalLopDays += lopDays;
 
@@ -286,9 +272,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
             );
         }
 
-
         // Save total EL and LOP in the leave request
-
         request.setElDays(totalElDays);
         request.setLopDays(totalLopDays);
 
@@ -307,9 +291,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         return convertToDto(savedRequest);
     }
 
-
-    //get the current manager for the leave approval request
-
+    // Get the current manager
     private Employee getCurrentManager() {
 
         Authentication authentication =
@@ -330,7 +312,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
         String email = authentication.getName();
 
-        Employee manager = employeeRepository.findByEmail(email)
+        Employee manager = employeeRepository.findByUser_Email(email)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Manager account not found"
                 ));
@@ -349,9 +331,7 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
         return manager;
     }
 
-
-    //convert the request into dto respons
-
+    // Convert the request into DTO response
     private LeaveResponseDto convertToDto(LeaveRequest request) {
 
         LeaveResponseDto dto = new LeaveResponseDto();

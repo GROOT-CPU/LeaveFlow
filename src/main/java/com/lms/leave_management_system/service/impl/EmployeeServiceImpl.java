@@ -14,6 +14,9 @@ import com.lms.leave_management_system.repository.LeaveBalanceRepository;
 import com.lms.leave_management_system.repository.UserRepository;
 import com.lms.leave_management_system.service.EmployeeService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,14 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-
 @Service
 @Transactional
 public class EmployeeServiceImpl implements EmployeeService {
-    private static final Logger log = LoggerFactory.getLogger(EmployeeServiceImpl.class);
+
+    private static final Logger log =
+            LoggerFactory.getLogger(EmployeeServiceImpl.class);
 
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
@@ -49,19 +50,29 @@ public class EmployeeServiceImpl implements EmployeeService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    //registorion phase
+    // Employee registration
     @Override
     public EmployeeResponseDto createEmployee(
             EmployeeRegistrationDto registrationDto) {
-                log.info("Employee registration started for code:{}",registrationDto.getEmployeeCode());
+
+        log.info(
+                "Employee registration started for code: {}",
+                registrationDto.getEmployeeCode()
+        );
 
         if (employeeRepository.existsByEmployeeCode(
                 registrationDto.getEmployeeCode())) {
-            throw new BadRequestException("Employee code already exists");
+
+            throw new BadRequestException(
+                    "Employee code already exists"
+            );
         }
 
         if (userRepository.existsByEmail(registrationDto.getEmail())) {
-            throw new BadRequestException("Email already exists");
+
+            throw new BadRequestException(
+                    "Email already exists"
+            );
         }
 
         Employee manager = null;
@@ -69,69 +80,104 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (registrationDto.getRole() == Role.EMPLOYEE) {
 
             if (registrationDto.getManagerId() == null) {
+
                 throw new BadRequestException(
-                        "Manager is required for an employee");
+                        "Manager is required for an employee"
+                );
             }
 
             manager = employeeRepository.findById(
-                    registrationDto.getManagerId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Manager not found"));
+                    registrationDto.getManagerId()
+            ).orElseThrow(() -> new ResourceNotFoundException(
+                    "Manager not found"
+            ));
 
             if (manager.getUser().getRole() != Role.MANAGER) {
+
                 throw new BadRequestException(
-                        "Assigned user is not a manager");
+                        "Assigned user is not a manager"
+                );
             }
 
             if (!manager.getUser().isEnabled()) {
+
                 throw new BadRequestException(
-                        "Cannot assign an inactive manager");
+                        "Cannot assign an inactive manager"
+                );
             }
         }
 
-        // login form registration
+        // Create login account
         User user = new User();
+
         user.setEmail(registrationDto.getEmail());
+
         user.setPassword(
-                passwordEncoder.encode(registrationDto.getPassword()));
+                passwordEncoder.encode(
+                        registrationDto.getPassword()
+                )
+        );
+
         user.setRole(registrationDto.getRole());
         user.setEnabled(true);
 
         User savedUser = userRepository.save(user);
 
-        // creating a new employe form in the adim panle
+        // Create employee profile
         Employee employee = new Employee();
-        employee.setEmployeeCode(registrationDto.getEmployeeCode());
-        employee.setEmployeeName(registrationDto.getEmployeeName());
-        employee.setEmail(registrationDto.getEmail());
-        employee.setDepartment(registrationDto.getDepartment());
+
+        employee.setEmployeeCode(
+                registrationDto.getEmployeeCode()
+        );
+
+        employee.setEmployeeName(
+                registrationDto.getEmployeeName()
+        );
+
+        employee.setDepartment(
+                registrationDto.getDepartment()
+        );
+
         employee.setUser(savedUser);
         employee.setManager(manager);
 
-        Employee savedEmployee = employeeRepository.save(employee);
+        Employee savedEmployee =
+                employeeRepository.save(employee);
 
-
-        // creating the leavebalacne of the newly resgistor employeee
+        // Create initial yearly leave balance
         LeaveBalance balance = new LeaveBalance();
+
         balance.setEmployee(savedEmployee);
         balance.setLeaveYear(LocalDate.now().getYear());
+
         balance.setAllocatedEL(18);
         balance.setUsedEL(0);
 
+        // Initialize LOP balance
+        balance.setUsedLOP(0);
+
         leaveBalanceRepository.save(balance);
-        log.info("employee registered successfully.Employee ID:{},code:{}",savedEmployee.getId(),savedEmployee.getEmployeeCode());
-        log.debug("initial leave balance created:18 el for employee iD:{}",savedEmployee.getId());
+
+        log.info(
+                "Employee registered successfully. Employee ID: {}, Code: {}",
+                savedEmployee.getId(),
+                savedEmployee.getEmployeeCode()
+        );
+
+        log.debug(
+                "Initial leave balance created: 18 EL for employee ID: {}",
+                savedEmployee.getId()
+        );
 
         return convertToDto(savedEmployee);
     }
 
-    // getting the employee from the db
-
+    // Get all employees
     @Override
     @Transactional(readOnly = true)
     public List<EmployeeResponseDto> getAllEmployees() {
-        log.debug("Retreiving all employee");
 
+        log.debug("Retrieving all employees");
 
         return employeeRepository.findAll()
                 .stream()
@@ -139,36 +185,50 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .toList();
     }
 
-    // employee by the id
+    // Get employee by ID
     @Override
     @Transactional(readOnly = true)
     public EmployeeResponseDto getEmployeeById(Long employeeId) {
 
-        log.debug("retriving employee wiht id:{}",employeeId);
+        log.debug(
+                "Retrieving employee with ID: {}",
+                employeeId
+        );
+
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with ID: " + employeeId));
+                        "Employee not found with ID: " + employeeId
+                ));
 
-                        log.debug("employee found with id:{}",employeeId);
+        log.debug(
+                "Employee found with ID: {}",
+                employeeId
+        );
+
         return convertToDto(employee);
     }
 
-
-    // deactivating a employeee id
+    // Deactivate employee account
     @Override
     public void deactivateEmployee(Long employeeId) {
-        log.info("Employee deactivation requested for id:{}",employeeId);
 
+        log.info(
+                "Employee deactivation requested for ID: {}",
+                employeeId
+        );
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with ID: " + employeeId));
+                        "Employee not found with ID: " + employeeId
+                ));
 
         User user = employee.getUser();
 
         if (!user.isEnabled()) {
+
             throw new BadRequestException(
-                    "This account is already inactive");
+                    "This account is already inactive"
+            );
         }
 
         Authentication authentication =
@@ -177,62 +237,87 @@ public class EmployeeServiceImpl implements EmployeeService {
         String currentAdminEmail = authentication.getName();
 
         if (user.getEmail().equalsIgnoreCase(currentAdminEmail)) {
+
             throw new BadRequestException(
-                    "You cannot deactivate your own account");
+                    "You cannot deactivate your own account"
+            );
         }
 
         if (user.getRole() == Role.ADMIN) {
 
             long activeAdminCount =
-                    userRepository.countByRoleAndEnabled(Role.ADMIN, true);
+                    userRepository.countByRoleAndEnabled(
+                            Role.ADMIN,
+                            true
+                    );
 
             if (activeAdminCount <= 1) {
+
                 throw new BadRequestException(
-                        "The last active admin account cannot be deactivated");
+                        "The last active admin account cannot be deactivated"
+                );
             }
         }
 
         user.setEnabled(false);
+
         userRepository.save(user);
-        log.info("employee account deactivated successfully.id:{}",employeeId);
+
+        log.info(
+                "Employee account deactivated successfully. ID: {}",
+                employeeId
+        );
     }
 
-
-    // activatieng the deatiative account
+    // Activate employee account
     @Override
     public void activateEmployee(Long employeeId) {
-        log.info("Employee activation requested for id:{}",employeeId);
 
+        log.info(
+                "Employee activation requested for ID: {}",
+                employeeId
+        );
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with ID: " + employeeId));
+                        "Employee not found with ID: " + employeeId
+                ));
 
         User user = employee.getUser();
 
         if (user.isEnabled()) {
+
             throw new BadRequestException(
-                    "This account is already active");
+                    "This account is already active"
+            );
         }
 
         user.setEnabled(true);
+
         userRepository.save(user);
-        log.info("Employee account activated successfully.ID:{}",employeeId);
+
+        log.info(
+                "Employee account activated successfully. ID: {}",
+                employeeId
+        );
     }
 
+    // Convert employee entity into response DTO
     private EmployeeResponseDto convertToDto(Employee employee) {
 
         String managerName = null;
 
         if (employee.getManager() != null) {
-            managerName = employee.getManager().getEmployeeName();
+
+            managerName =
+                    employee.getManager().getEmployeeName();
         }
 
         return new EmployeeResponseDto(
                 employee.getId(),
                 employee.getEmployeeCode(),
                 employee.getEmployeeName(),
-                employee.getEmail(),
+                employee.getUser().getEmail(),
                 employee.getDepartment(),
                 employee.getUser().getRole(),
                 managerName,

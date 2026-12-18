@@ -19,12 +19,20 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 @Service
 @Transactional
 public class LeaveRequestServiceImpl implements LeaveRequestService {
+
+    
+    static final int MAX_LEAVE_SPAN_DAYS = 90;
+
+    
+    static final int MAX_ADVANCE_MONTHS = 12;
 private static final Logger log= LoggerFactory.getLogger(LeaveRequestServiceImpl.class);
 
     private final LeaveRequestRepository leaveRequestRepository;
@@ -57,6 +65,31 @@ private static final Logger log= LoggerFactory.getLogger(LeaveRequestServiceImpl
         if (dto.getStartDate().isAfter(dto.getEndDate())) {
             throw new BadRequestException(
                     "start date cannot be after end date"
+            );
+        }
+
+        LocalDate today = LocalDate.now();
+
+        if (dto.getStartDate().isBefore(today)) {
+            throw new BadRequestException(
+                    "Start date cannot be in the past"
+            );
+        }
+
+        if (dto.getEndDate().isAfter(today.plusMonths(MAX_ADVANCE_MONTHS))) {
+            throw new BadRequestException(
+                    "Leave can be requested at most "
+                            + MAX_ADVANCE_MONTHS + " months in advance"
+            );
+        }
+
+        long spanDays = ChronoUnit.DAYS.between(
+                dto.getStartDate(), dto.getEndDate()) + 1;
+
+        if (spanDays > MAX_LEAVE_SPAN_DAYS) {
+            throw new BadRequestException(
+                    "A single leave request cannot exceed "
+                            + MAX_LEAVE_SPAN_DAYS + " days"
             );
         }
 
@@ -166,7 +199,7 @@ log.warn("unautheticated user attempted an employee operation");
         log.debug("verfiyin authenticated employee account");
 
 
-        Employee employee = employeeRepository.findByEmail(email)
+        Employee employee = employeeRepository.findByUser_Email(email)
         
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee account not found"

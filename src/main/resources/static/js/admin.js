@@ -3,40 +3,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // GET HTML ELEMENTS
 
-    const employeesBody =
-        document.getElementById("employeesBody");
+    const employeesBody = document.getElementById("employeesBody");
+    const adminMessage = document.getElementById("adminMessage");
 
-    const adminMessage =
-        document.getElementById("adminMessage");
+    const registrationSection = document.getElementById("registrationSection");
+    const registrationForm = document.getElementById("employeeRegistrationForm");
+    const registrationMessage = document.getElementById("registrationMessage");
 
-    const registrationSection =
-        document.getElementById("registrationSection");
+    const roleSelect = document.getElementById("role");
+    const managerField = document.getElementById("managerField");
+    const managerSelect = document.getElementById("managerId");
 
-    const registrationForm =
-        document.getElementById("employeeRegistrationForm");
-
-    const registrationMessage =
-        document.getElementById("registrationMessage");
-
-    const roleSelect =
-        document.getElementById("role");
-
-    const managerField =
-        document.getElementById("managerField");
-
-    const managerSelect =
-        document.getElementById("managerId");
-
-    const employeeDetailsSection =
-        document.getElementById("employeeDetailsSection");
+    const employeeDetailsSection = document.getElementById("employeeDetailsSection");
 
     let employees = [];
 
 
     // LOGOUT
 
-    document.getElementById("logoutButton")
-        .addEventListener("click", logout);
+    const logoutButton = document.getElementById("logoutButton");
+
+    if (logoutButton) {
+        logoutButton.addEventListener("click", logout);
+    }
 
 
     // SHOW / HIDE MANAGER FIELD
@@ -44,7 +33,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateManagerField() {
 
         const selectedRole = roleSelect.value;
-
         const shouldShow = selectedRole === "EMPLOYEE";
 
         if (shouldShow) {
@@ -74,7 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         employeesBody.innerHTML = `
             <tr>
-                <td colspan="9">Loading accounts...</td>
+                <td colspan="9">Loading employees...</td>
             </tr>
         `;
 
@@ -90,7 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 employeesBody.innerHTML = `
                     <tr>
-                        <td colspan="9">No accounts found.</td>
+                        <td colspan="9">No employees found.</td>
                     </tr>
                 `;
 
@@ -115,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 values.forEach(function (value) {
 
                     const cell = document.createElement("td");
-                    cell.textContent = value;
+                    cell.textContent = value ?? "-";
                     row.appendChild(cell);
 
                 });
@@ -124,7 +112,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 // ACCOUNT STATUS
 
                 const statusCell = document.createElement("td");
-
                 const statusBadge = document.createElement("span");
 
                 statusBadge.textContent =
@@ -135,16 +122,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     : "status-badge status-rejected";
 
                 statusCell.appendChild(statusBadge);
-
                 row.appendChild(statusCell);
 
 
                 // ACTION BUTTON
 
                 const actionCell = document.createElement("td");
-
-                const accountButton =
-                    document.createElement("button");
+                const accountButton = document.createElement("button");
 
                 accountButton.type = "button";
 
@@ -163,66 +147,62 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 // ACTIVATE / DEACTIVATE ACCOUNT
 
-                accountButton.addEventListener(
-                    "click",
-                    async function (event) {
+                accountButton.addEventListener("click", async function (event) {
 
-                        event.stopPropagation();
+                    event.stopPropagation();
 
-                        const action = employee.enabled
-                            ? "deactivate"
-                            : "activate";
+                    const action = employee.enabled
+                        ? "deactivate"
+                        : "activate";
 
-                        const confirmed = confirm(
-                            `Are you sure you want to ${action} ${employee.employeeName}'s account?`
+                    const confirmed = confirm(
+                        `Are you sure you want to ${action} ${employee.employeeName}'s account?`
+                    );
+
+                    if (!confirmed) {
+                        return;
+                    }
+
+                    accountButton.disabled = true;
+
+                    accountButton.textContent =
+                        action === "activate"
+                            ? "Activating..."
+                            : "Deactivating...";
+
+                    try {
+
+                        await apiRequest(
+                            `/api/employees/${employee.id}/${action}`,
+                            {
+                                method: "PUT"
+                            }
                         );
 
-                        if (!confirmed) {
-                            return;
-                        }
+                        adminMessage.textContent =
+                            `${employee.employeeName}'s account was ${action}d successfully.`;
 
-                        accountButton.disabled = true;
+                        adminMessage.style.color = "#16a34a";
+
+                        await loadEmployees();
+
+                    } catch (error) {
+
+                        adminMessage.textContent = error.message;
+                        adminMessage.style.color = "#dc2626";
+
+                        accountButton.disabled = false;
 
                         accountButton.textContent =
                             action === "activate"
-                                ? "Activating..."
-                                : "Deactivating...";
-
-                        try {
-
-                            await apiRequest(
-                                `/api/employees/${employee.id}/${action}`,
-                                {
-                                    method: "PUT"
-                                }
-                            );
-
-                            adminMessage.textContent =
-                                `${employee.employeeName}'s account was ${action}d successfully.`;
-
-                            adminMessage.style.color = "#16a34a";
-
-                            await loadEmployees();
-
-                        } catch (error) {
-
-                            adminMessage.textContent = error.message;
-                            adminMessage.style.color = "#dc2626";
-
-                            accountButton.disabled = false;
-
-                            accountButton.textContent =
-                                action === "activate"
-                                    ? "Activate"
-                                    : "Deactivate";
-
-                        }
+                                ? "Activate"
+                                : "Deactivate";
 
                     }
-                );
+
+                });
 
                 actionCell.appendChild(accountButton);
-
                 row.appendChild(actionCell);
 
 
@@ -231,9 +211,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 row.style.cursor = "pointer";
 
                 row.addEventListener("click", function () {
-
                     loadEmployeeDetails(employee.id);
-
                 });
 
                 employeesBody.appendChild(row);
@@ -246,11 +224,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             employeesBody.innerHTML = `
                 <tr>
-                    <td colspan="9">Unable to load accounts.</td>
+                    <td colspan="9">Unable to load employees.</td>
                 </tr>
             `;
 
             adminMessage.textContent = error.message;
+            adminMessage.style.color = "#dc2626";
 
         }
 
@@ -286,24 +265,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-
-
-    // OPEN REGISTRATION FORM
-
-    document.getElementById("showRegistrationButton")
-        .addEventListener("click", function () {
-
-            registrationSection.hidden = false;
-
-            registrationMessage.textContent = "";
-
-            updateManagerField();
-
-            registrationSection.scrollIntoView({
-                behavior: "smooth"
-            });
-
-        });
 
 
     // CANCEL REGISTRATION
@@ -398,7 +359,6 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
 
             registrationMessage.textContent = error.message;
-
             registrationMessage.style.color = "#dc2626";
 
         } finally {
@@ -421,8 +381,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `/api/employees/${employeeId}`
             );
 
-            const container =
-                document.getElementById("employeeDetails");
+            const container = document.getElementById("employeeDetails");
 
             container.innerHTML = "";
 
@@ -455,15 +414,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             });
 
-            employeeDetailsSection.hidden = false;
+            // Show details without scrolling
 
-            employeeDetailsSection.scrollIntoView({
-                behavior: "smooth"
-            });
+            employeeDetailsSection.hidden = false;
 
         } catch (error) {
 
             adminMessage.textContent = error.message;
+            adminMessage.style.color = "#dc2626";
 
         }
 
@@ -480,7 +438,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-    // REFRESH ACCOUNT LIST
+    // REFRESH EMPLOYEE LIST
 
     document.getElementById("refreshEmployeesButton")
         .addEventListener("click", loadEmployees);

@@ -73,7 +73,7 @@ public class LeaveBalanceServiceImpl implements LeaveBalanceService {
 
         String email = authentication.getName();
 
-        Employee employee = employeeRepository.findByEmail(email)
+        Employee employee = employeeRepository.findByUser_Email(email)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee account not found"
                 ));
@@ -103,9 +103,15 @@ public class LeaveBalanceServiceImpl implements LeaveBalanceService {
                     newBalance.setLeaveYear(selectedYear);
                     newBalance.setAllocatedEL(18);
                     newBalance.setUsedEL(0);
+                    newBalance.setUsedLOP(0);
 
                     return leaveBalanceRepository.save(newBalance);
                 });
+
+        // Handle existing records with null LOP values
+        int usedLOP = balance.getUsedLOP() == null
+                ? 0
+                : balance.getUsedLOP();
 
         log.info(
                 "Leave balance retrieved successfully for year: {}",
@@ -113,17 +119,20 @@ public class LeaveBalanceServiceImpl implements LeaveBalanceService {
         );
 
         log.debug(
-                "Balance details - Allocated: {}, Used: {}, Remaining: {}",
+                "Balance details - Allocated: {}, Used EL: {}, Remaining EL: {}, Used LOP: {}",
                 balance.getAllocatedEL(),
                 balance.getUsedEL(),
-                balance.getRemainingEL()
+                balance.getRemainingEL(),
+                usedLOP
         );
 
+        // Return all four balance details
         return new LeaveBalanceDto(
                 balance.getLeaveYear(),
                 balance.getAllocatedEL(),
                 balance.getUsedEL(),
-                balance.getRemainingEL()
+                balance.getRemainingEL(),
+                usedLOP
         );
     }
 }

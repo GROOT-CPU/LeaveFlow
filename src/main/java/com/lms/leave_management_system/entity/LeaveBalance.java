@@ -31,6 +31,10 @@ public class LeaveBalance {
     @Column(nullable = false)
     private Integer usedEL = 0;
 
+    // Used LOP days for this calendar year
+    @Column(nullable = false)
+    private Integer usedLOP = 0;
+
     public LeaveBalance() {
     }
 
@@ -76,5 +80,13 @@ public class LeaveBalance {
 
     public void setUsedEL(Integer usedEL) {
         this.usedEL = usedEL;
+    }
+
+    public Integer getUsedLOP() {
+        return usedLOP;
+    }
+
+    public void setUsedLOP(Integer usedLOP) {
+        this.usedLOP = usedLOP;
     }
 }

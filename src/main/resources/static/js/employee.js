@@ -1,13 +1,11 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
 
-    // ==========================================
     // LEAVE YEAR SELECTOR
-    // ==========================================
 
     const leaveYearSelector =
         document.getElementById("leaveYearSelector");
-2
+
     const selectedYearMessage =
         document.getElementById("selectedYearMessage");
 
@@ -28,9 +26,38 @@ document.addEventListener("DOMContentLoaded", async function () {
     leaveYearSelector.value = currentYear;
 
 
-    // ==========================================
+    // DATE LIMITS (mirrors server rules: not in the past, max 12 months ahead)
+
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
+
+    function toIsoDate(date) {
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    const todayDate = new Date();
+    const lastAllowedDate = new Date(
+        todayDate.getFullYear() + 1,
+        todayDate.getMonth(),
+        todayDate.getDate()
+    );
+
+    startDateInput.min = toIsoDate(todayDate);
+    startDateInput.max = toIsoDate(lastAllowedDate);
+    endDateInput.min = toIsoDate(todayDate);
+    endDateInput.max = toIsoDate(lastAllowedDate);
+
+    // End date can never be earlier than the chosen start date
+    startDateInput.addEventListener("change", function () {
+        if (startDateInput.value) {
+            endDateInput.min = startDateInput.value;
+        }
+    });
+
+
     // LOAD EMPLOYEE LEAVE BALANCE
-    // ==========================================
 
     async function loadLeaveBalance() {
 
@@ -50,6 +77,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             document.getElementById("allocatedBalance").textContent =
                 balance.allocatedEL ?? "--";
+
+            // Display actual used LOP for selected year
+            document.getElementById("usedLopBalance").textContent =
+                balance.usedLOP ?? 0;
 
             selectedYearMessage.textContent =
                 `Showing leave balance for ${selectedYear}`;
@@ -76,9 +107,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     await loadLeaveBalance();
 
 
-    // ==========================================
     // LOGOUT
-    // ==========================================
 
     document.getElementById("logoutButton").addEventListener(
         "click",
@@ -86,9 +115,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     );
 
 
-    // ==========================================
     // LEAVE FORM CONTROLS
-    // ==========================================
 
     const applyLeaveButton =
         document.getElementById("applyLeaveButton");
@@ -125,9 +152,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
 
-    // ==========================================
     // SUBMIT LEAVE APPLICATION
-    // ==========================================
 
     leaveForm.addEventListener("submit", async function (event) {
 
@@ -146,6 +171,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             leaveForm.querySelector('button[type="submit"]');
 
         leaveFormMessage.textContent = "";
+
+        if (!reason) {
+
+            leaveFormMessage.textContent =
+                "Please enter a reason for your leave.";
+
+            leaveFormMessage.style.color = "#dc2626";
+            return;
+        }
 
         if (endDate < startDate) {
 
@@ -197,9 +231,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
 
-    // ==========================================
     // LOAD EMPLOYEE LEAVE HISTORY
-    // ==========================================
 
     async function loadLeaveHistory() {
 
@@ -296,8 +328,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
 
-    //HISTORY BUTTONS
-    
+    // HISTORY BUTTONS
 
     document.getElementById("viewHistoryButton")
         .addEventListener("click", function () {

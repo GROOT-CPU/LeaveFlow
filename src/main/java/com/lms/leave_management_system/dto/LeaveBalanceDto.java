@@ -11,9 +11,13 @@ public class LeaveBalanceDto {
 
     private Integer remainingEL;
 
+    // NEW: Total approved LOP days
+    private Integer usedLOP;
+
     public LeaveBalanceDto() {
     }
 
+    // Existing constructor preserved
     public LeaveBalanceDto(
             Integer leaveYear,
             Integer allocatedEL,
@@ -24,6 +28,22 @@ public class LeaveBalanceDto {
         this.allocatedEL = allocatedEL;
         this.usedEL = usedEL;
         this.remainingEL = remainingEL;
+        this.usedLOP = 0;
+    }
+
+    // New constructor
+    public LeaveBalanceDto(
+            Integer leaveYear,
+            Integer allocatedEL,
+            Integer usedEL,
+            Integer remainingEL,
+            Integer usedLOP
+    ) {
+        this.leaveYear = leaveYear;
+        this.allocatedEL = allocatedEL;
+        this.usedEL = usedEL;
+        this.remainingEL = remainingEL;
+        this.usedLOP = usedLOP;
     }
 
     public Integer getLeaveYear() {
@@ -56,5 +76,13 @@ public class LeaveBalanceDto {
 
     public void setRemainingEL(Integer remainingEL) {
         this.remainingEL = remainingEL;
+    }
+
+    public Integer getUsedLOP() {
+        return usedLOP;
+    }
+
+    public void setUsedLOP(Integer usedLOP) {
+        this.usedLOP = usedLOP;
     }
 }

@@ -10,206 +10,132 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/admin.js" defer></script>
+    <script src="js/admin-nav.js" defer></script>
 </head>
 
 <body>
 
-    <!-- HEADER -->
+    <!-- MAIN HEADER -->
     <header class="dashboard-header">
 
-        <div class="dashboard-brand">
-            <span class="brand-icon">📋</span>
+        <a href="#adminHome" class="dashboard-brand">
+            <span class="brand-icon">L</span>
             <span>LeaveFlow</span>
-        </div>
+        </a>
+
+        <!-- ADMIN NAVIGATION -->
+        <nav class="dashboard-nav" aria-label="Admin navigation">
+
+            <a href="#adminHome" class="nav-link active">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="#employeeManagement" class="nav-link">
+                <span class="nav-icon">♙</span>
+                Employees
+            </a>
+
+            <a href="#registrationSection"
+               class="nav-link"
+               id="navRegisterEmployee">
+
+                <span class="nav-icon">＋</span>
+                Register Employee
+
+            </a>
+
+        </nav>
 
         <button id="logoutButton" class="logout-button">
-            Logout
+            ↪ Logout
         </button>
 
     </header>
 
+
     <!-- MAIN DASHBOARD -->
     <main class="dashboard-container">
 
-        <!-- WELCOME -->
-        <section class="dashboard-welcome">
+        <!-- DASHBOARD HOME -->
+        <section class="dashboard-welcome" id="adminHome">
 
-            <h1>Admin Dashboard</h1>
+            <div>
+                <span class="welcome-label">
+                    ADMINISTRATION PORTAL
+                </span>
 
-            <p>
-                Manage employees, create accounts, and assign managers.
-            </p>
+                <h1>Admin Dashboard</h1>
+
+                <p>
+                    Manage employee accounts, assign managers,
+                    and oversee your organization's employee records.
+                </p>
+            </div>
+
+            <div class="welcome-decoration">
+                LF
+            </div>
 
         </section>
 
+
         <!-- EMPLOYEE MANAGEMENT -->
-        <section class="dashboard-section">
+        <section class="dashboard-section"
+                 id="employeeManagement"
+                 hidden>
 
-            <h2>Employee Management</h2>
+            <div class="section-heading">
 
-            <div class="dashboard-actions">
+                <div>
+                    <h2>Employee Management</h2>
 
-                <button id="showRegistrationButton"
-                        class="primary-button">
-                    + Register Employee
-                </button>
+                    <p>
+                        Manage employee information and registered accounts.
+                    </p>
+                </div>
 
-                <button id="refreshEmployeesButton"
-                        class="secondary-button">
-                    Refresh Employees
+            </div>
+
+            <p id="adminMessage" aria-live="polite"></p>
+
+        </section>
+
+
+        <!-- EMPLOYEE LIST -->
+        <section class="dashboard-section"
+                 id="employeeListSection"
+                 hidden>
+
+            <div class="history-header">
+
+                <div>
+                    <h2>All Employees</h2>
+
+                    <p>
+                        View and manage registered employee records.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshEmployeesButton"
+                    class="secondary-button"
+                >
+                    ↻ Refresh Employees
                 </button>
 
             </div>
 
-            <p id="adminMessage"></p>
-
-        </section>
-
-        <!-- REGISTRATION FORM -->
-        <section class="dashboard-section"
-                 id="registrationSection"
-                 hidden>
-
-            <h2>Register New Employee</h2>
-
-            <form id="employeeRegistrationForm">
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-
-                        <label for="employeeCode">
-                            Employee Code *
-                        </label>
-
-                        <input type="text"
-                               id="employeeCode"
-                               required
-                               placeholder="Example: EMP002">
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="employeeName">
-                            Employee Name *
-                        </label>
-
-                        <input type="text"
-                               id="employeeName"
-                               required
-                               placeholder="Enter employee name">
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="employeeEmail">
-                            Email *
-                        </label>
-
-                        <input type="email"
-                               id="employeeEmail"
-                               required
-                               placeholder="employee@example.com">
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="employeePassword">
-                            Initial Password *
-                        </label>
-
-                        <input type="password"
-                               id="employeePassword"
-                               minlength="8"
-                               required
-                               placeholder="Minimum 8 characters">
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="department">
-                            Department
-                        </label>
-
-                        <input type="text"
-                               id="department"
-                               placeholder="Example: IT">
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="role">
-                            Role *
-                        </label>
-
-                        <select id="role" required>
-
-                            <option value="">Select role</option>
-                            <option value="EMPLOYEE">Employee</option>
-                            <option value="MANAGER">Manager</option>
-                            <option value="ADMIN">Admin</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="form-group"
-                         id="managerField"
-                         hidden>
-
-                        <label for="managerId">
-                            Assign Manager *
-                        </label>
-
-                        <select id="managerId">
-
-                            <option value="">
-                                Select manager
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-                <p id="registrationMessage"></p>
-
-                <div class="dashboard-actions">
-
-                    <button type="submit"
-                            class="primary-button">
-                        Register Employee
-                    </button>
-
-                    <button type="button"
-                            id="cancelRegistrationButton"
-                            class="secondary-button">
-                        Cancel
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-        <!-- EMPLOYEE LIST -->
-        <section class="dashboard-section">
-
-            <h2>All Employees</h2>
-
+            <!-- EMPLOYEE TABLE -->
             <div class="table-container">
 
-                <table>
+                <table class="leave-table">
 
                     <thead>
-
                         <tr>
                             <th>ID</th>
                             <th>Employee Code</th>
@@ -221,7 +147,6 @@
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="employeesBody">
@@ -240,28 +165,213 @@
 
         </section>
 
+
+        <!-- EMPLOYEE REGISTRATION -->
+        <section class="dashboard-section form-section"
+                 id="registrationSection"
+                 hidden>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Register New Employee</h2>
+
+                    <p>
+                        Enter employee details and assign the appropriate role.
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="employeeRegistrationForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="employeeCode">
+                            Employee Code *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="employeeCode"
+                            required
+                            placeholder="Example: EMP002"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="employeeName">
+                            Employee Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="employeeName"
+                            required
+                            placeholder="Enter employee name"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="employeeEmail">
+                            Email *
+                        </label>
+
+                        <input
+                            type="email"
+                            id="employeeEmail"
+                            required
+                            placeholder="employee@example.com"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="employeePassword">
+                            Initial Password *
+                        </label>
+
+                        <input
+                            type="password"
+                            id="employeePassword"
+                            minlength="8"
+                            required
+                            placeholder="Minimum 8 characters"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="department">
+                            Department
+                        </label>
+
+                        <input
+                            type="text"
+                            id="department"
+                            placeholder="Example: IT"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="role">
+                            Role *
+                        </label>
+
+                        <select id="role" required>
+
+                            <option value="">Select role</option>
+                            <option value="EMPLOYEE">Employee</option>
+                            <option value="MANAGER">Manager</option>
+                            <option value="ADMIN">Admin</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group"
+                         id="managerField"
+                         hidden>
+
+                        <label for="managerId">
+                            Assign Manager *
+                        </label>
+
+                        <select id="managerId">
+
+                            <option value="">Select manager</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <p id="registrationMessage"
+                   aria-live="polite"></p>
+
+
+                <div class="dashboard-actions">
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Register Employee
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelRegistrationButton"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
         <!-- EMPLOYEE DETAILS -->
         <section class="dashboard-section"
                  id="employeeDetailsSection"
                  hidden>
 
-            <h2>Employee Details</h2>
+            <div class="section-heading">
+
+                <div>
+                    <h2>Employee Details</h2>
+
+                    <p>
+                        View the selected employee's information.
+                    </p>
+                </div>
+
+            </div>
 
             <div id="employeeDetails"></div>
 
-            <button type="button"
-                    id="closeDetailsButton"
-                    class="secondary-button">
+            <button
+                type="button"
+                id="closeDetailsButton"
+                class="secondary-button"
+            >
                 Close Details
             </button>
 
         </section>
 
-    </main>
 
-    <!-- JAVASCRIPT -->
-    <script src="js/api.js"></script>
-    <script src="js/admin.js"></script>
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+
+            <p>
+                © 2026 LeaveFlow. Leave management made simple.
+            </p>
+
+        </footer>
+
+    </main>
 
 </body>
 

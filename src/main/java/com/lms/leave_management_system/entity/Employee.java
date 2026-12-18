@@ -17,15 +17,14 @@ public class Employee {
     @Column(nullable = false)
     private String employeeName;
 
-    @Column(nullable = false, unique = true)
-    private String email;
-
     private String department;
 
+    // Foreign key connecting employees to users
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
+    // Manager relationship
     @ManyToOne
     @JoinColumn(name = "manager_id")
     private Employee manager;
@@ -55,14 +54,6 @@ public class Employee {
 
     public void setEmployeeName(String employeeName) {
         this.employeeName = employeeName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public String getDepartment() {

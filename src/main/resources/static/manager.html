@@ -5,10 +5,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Manager Dashboard | LeaveFlow</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/manager.js" defer></script>
+    <script src="js/dashboard-nav.js" defer></script>
 </head>
 
 <body>
@@ -27,54 +32,111 @@
 
     </header>
 
+    <!-- NAVIGATION -->
+    <nav class="dashboard-nav" aria-label="Manager navigation">
+
+        <div class="dashboard-nav-container">
+
+            <a href="#managerHome" class="nav-link active">
+                <span>🏠</span>
+                Dashboard
+            </a>
+
+            <a href="#teamRequestsSection" class="nav-link">
+                <span>📋</span>
+                Team Requests
+            </a>
+
+        </div>
+
+    </nav>
 
     <!-- MAIN DASHBOARD -->
     <main class="dashboard-container">
 
-        <section class="dashboard-welcome">
+        <!-- DASHBOARD HOME -->
+        <section class="dashboard-welcome" id="managerHome">
 
-            <h1>Manager Dashboard</h1>
+            <div>
+                <span class="welcome-label">MANAGER WORKSPACE</span>
 
-            <p>
-                Review and manage leave applications submitted by your team.
-            </p>
+                <h1>Manager Dashboard</h1>
+
+                <p>
+                    Manage your team's leave applications, review requests,
+                    and make approval decisions.
+                </p>
+            </div>
+
+            <div class="welcome-icon">
+                📊
+            </div>
 
         </section>
 
+        <!-- TEAM REQUESTS -->
+        <section
+            class="dashboard-section manager-requests-section"
+            id="teamRequestsSection"
+            hidden
+        >
 
-        <!-- LEAVE REQUESTS -->
-        <section class="dashboard-section">
+            <div class="section-heading">
 
-            <h2>Team Leave Requests</h2>
+                <div>
+                    <span class="section-label">TEAM MANAGEMENT</span>
 
-            <!-- FILTER -->
-            <div class="dashboard-actions">
+                    <h2>Team Leave Requests</h2>
 
-                <label for="statusFilter">
-                    Filter by status:
-                </label>
+                    <p class="section-description">
+                        View and manage leave applications submitted by your employees.
+                    </p>
+                </div>
 
-                <select id="statusFilter">
-                    <option value="">All Requests</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="APPROVED">Approved</option>
-                    <option value="REJECTED">Rejected</option>
-                </select>
-
-                <button id="refreshRequestsButton"
-                        class="secondary-button">
-                    Refresh
+                <button
+                    id="refreshRequestsButton"
+                    type="button"
+                    class="secondary-button"
+                >
+                    ↻ Refresh Requests
                 </button>
 
             </div>
 
-            <p id="managerMessage"></p>
+            <!-- FILTER AREA -->
+            <div class="manager-filter-panel">
 
+                <div class="filter-control">
 
-            <!-- REQUEST TABLE -->
-            <div class="table-container">
+                    <label for="statusFilter">
+                        Filter by Status
+                    </label>
 
-                <table>
+                    <select id="statusFilter">
+
+                        <option value="">All Requests</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+
+                    </select>
+
+                </div>
+
+                <div class="filter-information">
+                    <span class="filter-icon">🔎</span>
+                    Filter requests by their current status.
+                </div>
+
+            </div>
+
+            <!-- MANAGER MESSAGE -->
+            <p id="managerMessage" aria-live="polite"></p>
+
+            <!-- TEAM REQUEST TABLE -->
+            <div class="table-container manager-table-container">
+
+                <table class="manager-table">
 
                     <thead>
                         <tr>
@@ -94,7 +156,7 @@
                     <tbody id="managerRequestsBody">
 
                         <tr>
-                            <td colspan="10">
+                            <td colspan="10" class="table-loading">
                                 Loading leave requests...
                             </td>
                         </tr>
@@ -107,64 +169,96 @@
 
         </section>
 
+        <!-- REVIEW REQUEST FORM -->
+        <!-- Opened from the Review button in the team requests table -->
+        <section
+            class="dashboard-section manager-review-section"
+            id="reviewSection"
+            hidden
+        >
 
-        <!-- REVIEW FORM -->
-        <section class="dashboard-section"
-                 id="reviewSection"
-                 hidden>
+            <div class="section-heading">
 
-            <h2>Review Leave Request</h2>
+                <div>
+                    <span class="section-label">REQUEST DECISION</span>
 
-            <p id="selectedRequestDetails"></p>
+                    <h2>Review Leave Request</h2>
 
+                    <p class="section-description">
+                        Check the selected employee request and submit your decision.
+                    </p>
+                </div>
+
+                <span class="review-icon">📝</span>
+
+            </div>
+
+            <!-- SELECTED REQUEST DETAILS -->
+            <div class="selected-request-card">
+
+                <h3>Selected Request</h3>
+
+                <p id="selectedRequestDetails">
+                    Request details will appear here.
+                </p>
+
+            </div>
+
+            <!-- REVIEW FORM -->
             <form id="reviewForm">
 
-                <div class="form-group">
+                <div class="review-form-grid">
 
-                    <label for="reviewStatus">
-                        Decision
-                    </label>
+                    <div class="form-group">
 
-                    <select id="reviewStatus" required>
+                        <label for="reviewStatus">
+                            Decision
+                            <span class="required-mark">*</span>
+                        </label>
 
-                        <option value="">Select decision</option>
-                        <option value="APPROVED">Approve</option>
-                        <option value="REJECTED">Reject</option>
+                        <select id="reviewStatus" required>
 
-                    </select>
+                            <option value="">Select decision</option>
+                            <option value="APPROVED">Approve</option>
+                            <option value="REJECTED">Reject</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group comment-field">
+
+                        <label for="managerComment">
+                            Manager Comment
+                        </label>
+
+                        <textarea
+                            id="managerComment"
+                            rows="4"
+                            maxlength="500"
+                            placeholder="Enter your comment (optional)"
+                        ></textarea>
+
+                        <small>Maximum 500 characters.</small>
+
+                    </div>
 
                 </div>
 
+                <p id="reviewMessage" aria-live="polite"></p>
 
-                <div class="form-group">
+                <!-- REVIEW ACTIONS -->
+                <div class="dashboard-actions review-actions">
 
-                    <label for="managerComment">
-                        Manager Comment
-                    </label>
-
-                    <textarea
-                        id="managerComment"
-                        rows="4"
-                        maxlength="500"
-                        placeholder="Enter your comment (optional)">
-                    </textarea>
-
-                </div>
-
-
-                <p id="reviewMessage"></p>
-
-
-                <div class="dashboard-actions">
-
-                    <button type="submit"
-                            class="primary-button">
+                    <button type="submit" class="primary-button">
                         Submit Review
                     </button>
 
-                    <button type="button"
-                            id="cancelReviewButton"
-                            class="secondary-button">
+                    <button
+                        type="button"
+                        id="cancelReviewButton"
+                        class="secondary-button"
+                    >
                         Cancel
                     </button>
 
@@ -175,11 +269,6 @@
         </section>
 
     </main>
-
-
-    <!-- JAVASCRIPT -->
-    <script src="js/api.js"></script>
-    <script src="js/manager.js"></script>
 
 </body>
 

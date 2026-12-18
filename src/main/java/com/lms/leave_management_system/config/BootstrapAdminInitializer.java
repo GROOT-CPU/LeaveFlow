@@ -77,7 +77,6 @@ public class BootstrapAdminInitializer implements CommandLineRunner {
         Employee adminEmployee = new Employee();
         adminEmployee.setEmployeeCode(employeeCode);
         adminEmployee.setEmployeeName(employeeName);
-        adminEmployee.setEmail(email);
         adminEmployee.setDepartment("Administration");
         adminEmployee.setUser(savedUser);
         adminEmployee.setManager(null);
