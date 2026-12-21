@@ -1,4 +1,3 @@
-
 package com.lms.leave_management_system.service.impl;
 
 import com.lms.leave_management_system.dto.LeaveResponseDto;
@@ -128,6 +127,15 @@ public class ManagerLeaveServiceImpl implements ManagerLeaveService {
 
             throw new BadRequestException(
                     "Please select APPROVED or REJECTED"
+            );
+        }
+
+        // A deactivated employee's leave cannot be approved (it can be rejected)
+        if (dto.getStatus() == LeaveStatus.APPROVED
+                && !request.getEmployee().getUser().isEnabled()) {
+
+            throw new BadRequestException(
+                    "Cannot approve leave for a deactivated employee"
             );
         }
 

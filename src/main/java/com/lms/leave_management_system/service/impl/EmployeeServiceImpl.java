@@ -1,16 +1,18 @@
-
 package com.lms.leave_management_system.service.impl;
 
 import com.lms.leave_management_system.dto.EmployeeRegistrationDto;
 import com.lms.leave_management_system.dto.EmployeeResponseDto;
 import com.lms.leave_management_system.entity.Employee;
 import com.lms.leave_management_system.entity.LeaveBalance;
+import com.lms.leave_management_system.entity.LeaveRequest;
 import com.lms.leave_management_system.entity.User;
+import com.lms.leave_management_system.enums.LeaveStatus;
 import com.lms.leave_management_system.enums.Role;
 import com.lms.leave_management_system.exception.BadRequestException;
 import com.lms.leave_management_system.exception.ResourceNotFoundException;
 import com.lms.leave_management_system.repository.EmployeeRepository;
 import com.lms.leave_management_system.repository.LeaveBalanceRepository;
+import com.lms.leave_management_system.repository.LeaveRequestRepository;
 import com.lms.leave_management_system.repository.UserRepository;
 import com.lms.leave_management_system.service.EmployeeService;
 
@@ -37,17 +39,20 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final UserRepository userRepository;
     private final LeaveBalanceRepository leaveBalanceRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LeaveRequestRepository leaveRequestRepository;
 
     public EmployeeServiceImpl(
             EmployeeRepository employeeRepository,
             UserRepository userRepository,
             LeaveBalanceRepository leaveBalanceRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            LeaveRequestRepository leaveRequestRepository) {
 
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
         this.leaveBalanceRepository = leaveBalanceRepository;
         this.passwordEncoder = passwordEncoder;
+        this.leaveRequestRepository = leaveRequestRepository;
     }
 
     // Employee registration
@@ -266,6 +271,18 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setManager(newManager);
 
         employeeRepository.save(employee);
+
+        // Move this employee's pending requests to the new manager
+        List<LeaveRequest> pendingRequests =
+                leaveRequestRepository.findByEmployeeId(employeeId)
+                        .stream()
+                        .filter(request ->
+                                request.getStatus() == LeaveStatus.PENDING)
+                        .toList();
+
+        pendingRequests.forEach(request -> request.setManager(newManager));
+
+        leaveRequestRepository.saveAll(pendingRequests);
 
         log.info(
                 "Employee ID: {} reassigned to manager ID: {}",
