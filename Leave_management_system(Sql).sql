@@ -6,6 +6,7 @@ SHOW DATABASES;
 SHOW TABLES;
 SELECT * FROM employees;
 SELECT * FROM leave_balances;
+SELECT * from users;
 
 USE leave_management_db;
 
