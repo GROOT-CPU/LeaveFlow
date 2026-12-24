@@ -1,3 +1,4 @@
+
 /* =====================================
    LEAVEFLOW - DASHBOARD STYLES
    Employee, Manager and Admin
@@ -223,8 +224,6 @@ body {
     font-size: 36px;
     font-weight: 800;
 }
-
-/* Manager welcome icon */
 
 .welcome-icon {
     font-size: 65px;
@@ -596,8 +595,6 @@ body {
     box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
 }
 
-/* Employee list */
-
 #employeeListSection {
     overflow: hidden;
 }
@@ -644,8 +641,6 @@ body {
     background: #f1f7ff;
 }
 
-/* Registration form */
-
 #registrationSection {
     border-top: 4px solid var(--lf-primary);
 }
@@ -654,16 +649,12 @@ body {
     row-gap: 5px;
 }
 
-/* Manager assignment */
-
 #managerField {
     padding: 15px;
     border: 1px dashed #93c5fd;
     border-radius: 10px;
     background: #f8fbff;
 }
-
-/* Employee details */
 
 #employeeDetailsSection {
     border-top: 4px solid #16a34a;
@@ -686,8 +677,6 @@ body {
     font-size: 14px;
 }
 
-/* Admin messages */
-
 #adminMessage,
 #registrationMessage {
     margin-top: 14px;
@@ -701,50 +690,61 @@ body {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
-
     position: relative;
     z-index: 10;
-
     width: 100%;
     box-sizing: border-box;
-
     padding: 16px 20px;
     margin: 20px 0 5px;
-
     border: 1px solid #fecaca;
     border-left: 5px solid #dc2626;
     border-radius: 9px;
-
     background: #fef2f2;
     color: #b91c1c !important;
-
     font-size: 14px;
     font-weight: 600;
     line-height: 1.7;
 }
 
 /* =====================================
-   17. ADMIN ACTIVATE / DEACTIVATE
+   17. ADMIN ACTION BUTTONS
 ===================================== */
 
-#employeesBody .btn-danger,
-#employeesBody .btn-success {
+/* Common alignment for all employee action buttons */
+
+#employeesBody td:last-child {
+    text-align: center;
+    vertical-align: middle;
+    white-space: normal;
+}
+
+/* Change Manager, Activate and Deactivate */
+
+#employeesBody td:last-child button {
     appearance: none !important;
     -webkit-appearance: none !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    min-width: 105px !important;
-    padding: 9px 16px !important;
-    margin: 2px !important;
+
+    width: 150px !important;
+    min-width: 150px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+
+    box-sizing: border-box !important;
+    padding: 0 10px !important;
+    margin: 4px 3px !important;
+
     border-radius: 8px !important;
     font-family: inherit !important;
     font-size: 12px !important;
     font-weight: 700 !important;
-    line-height: 1.4 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
     cursor: pointer !important;
+
     transition: all 0.2s ease !important;
-    box-shadow: none !important;
 }
 
 /* Deactivate */
@@ -776,6 +776,22 @@ body {
     color: #ffffff !important;
     border-color: #059669 !important;
     box-shadow: 0 4px 10px rgba(5, 150, 105, 0.18) !important;
+    transform: translateY(-2px);
+}
+
+/* Change Manager button */
+
+#employeesBody td:last-child button:not(.btn-danger):not(.btn-success) {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+}
+
+#employeesBody td:last-child button:not(.btn-danger):not(.btn-success):hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18) !important;
     transform: translateY(-2px);
 }
 
@@ -820,6 +836,8 @@ body {
     margin-top: 5px;
 }
 
+/* Manager filter */
+
 .manager-filter-panel {
     display: flex;
     align-items: center;
@@ -854,6 +872,8 @@ body {
     background: #ffffff;
     color: #334155;
     outline: none;
+    font-family: inherit;
+    font-size: 13px;
 }
 
 .filter-control select:focus {
@@ -870,25 +890,29 @@ body {
     margin-right: 5px;
 }
 
-.manager-table-container {
+/* Manager request table
+   JavaScript adds manager-requests-table */
+
+.manager-requests-section .table-container,
+.manager-requests-section .table-wrapper {
     width: 100%;
     overflow-x: auto;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
 }
 
-.manager-table {
+.manager-requests-table {
     width: 100%;
     min-width: 1250px;
     border-collapse: collapse;
     background: #ffffff;
 }
 
-.manager-table thead {
+.manager-requests-table thead {
     background: #eff6ff;
 }
 
-.manager-table th {
+.manager-requests-table th {
     padding: 16px 14px;
     text-align: left;
     color: #1e3a8a;
@@ -898,55 +922,152 @@ body {
     border-bottom: 1px solid #dbeafe;
 }
 
-.manager-table td {
+.manager-requests-table td {
     padding: 15px 14px;
     color: #475569;
     font-size: 13px;
     border-bottom: 1px solid #edf0f5;
     vertical-align: middle;
+    line-height: 1.6;
 }
 
-.manager-table tbody tr {
+.manager-requests-table tbody tr {
     transition: background 0.2s ease;
 }
 
-.manager-table tbody tr:hover {
+.manager-requests-table tbody tr:hover {
     background: #f8fafc;
 }
 
-.manager-table tbody tr:last-child td {
+.manager-requests-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-.table-loading {
-    padding: 30px !important;
-    text-align: center;
-    color: #64748b !important;
+/* Leave reason column */
+
+.manager-requests-table td:nth-child(5) {
+    min-width: 180px;
+    max-width: 280px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Manager comment column */
+
+.manager-requests-table td:nth-child(9) {
+    min-width: 160px;
+    max-width: 250px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Status column */
+
+.manager-requests-table .leave-status-cell {
+    white-space: nowrap;
+}
+
+.leave-status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.leave-status-pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.leave-status-approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.leave-status-rejected {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Review button in table */
+
+.manager-requests-table .primary-button {
+    min-width: 90px;
+    padding: 9px 16px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.manager-requests-table .primary-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+}
+
+/* =====================================
+   19. MANAGER REVIEW SECTION
+===================================== */
+
+.manager-review-section {
+    border-top: 4px solid #2563eb;
+    animation: lfSlideIn 0.35s ease;
 }
 
 .review-icon {
     font-size: 42px;
 }
 
-.selected-request-card {
+/* Selected employee and leave details */
+
+#selectedRequestDetails {
     padding: 20px;
     margin-bottom: 25px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 12px;
-}
-
-.selected-request-card h3 {
-    color: #1e40af;
-    font-size: 15px;
-    margin-bottom: 10px;
-}
-
-.selected-request-card p {
     color: #334155;
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
+
+/* Leave reason in Review section */
+
+.leave-reason-display {
+    margin-top: 18px;
+    padding: 18px 20px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+}
+
+.leave-reason-display h4 {
+    margin: 0 0 10px;
+    color: #1e40af;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.leave-reason-display p {
+    margin: 0;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   20. MANAGER REVIEW FORM
+===================================== */
 
 .review-form-grid {
     display: grid;
@@ -958,6 +1079,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 9px;
+    margin-bottom: 20px;
 }
 
 .review-form-grid label {
@@ -978,6 +1100,7 @@ body {
     font-family: inherit;
     font-size: 14px;
     outline: none;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
 .review-form-grid select:focus,
@@ -987,6 +1110,7 @@ body {
 }
 
 .review-form-grid textarea {
+    min-height: 110px;
     resize: vertical;
 }
 
@@ -999,18 +1123,67 @@ body {
     color: #dc2626;
 }
 
+/* Review buttons */
+
 .review-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-top: 20px;
 }
+
+.review-actions button {
+    min-width: 130px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.review-actions button[type="submit"] {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+}
+
+.review-actions button[type="submit"]:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+#cancelReviewButton {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+#cancelReviewButton:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.review-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Manager messages */
 
 #managerMessage,
 #reviewMessage {
     margin: 12px 0;
     font-size: 14px;
+    line-height: 1.6;
 }
 
 /* =====================================
-   19. ANIMATIONS
+   21. ANIMATIONS
 ===================================== */
 
 @keyframes lfFadeIn {
@@ -1038,7 +1211,7 @@ body {
 }
 
 /* =====================================
-   20. RESPONSIVE LAYOUT
+   22. RESPONSIVE LAYOUT
 ===================================== */
 
 @media (max-width: 1050px) {
@@ -1101,6 +1274,15 @@ body {
 
     .review-form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .review-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .review-actions button {
+        width: 100%;
     }
 
     .welcome-icon {
@@ -1215,43 +1397,54 @@ body {
     .manager-filter-panel {
         padding: 14px;
     }
+
+    .leave-reason-display {
+        padding: 14px;
+    }
+
+    #selectedRequestDetails {
+        padding: 15px;
+    }
+
+    #employeesBody td:last-child button {
+        width: 135px !important;
+        min-width: 135px !important;
+        height: 38px !important;
+    }
 }
 
 /* =====================================
-   21. EMPLOYEE ACTION BUTTON ALIGNMENT
+   23. EMPLOYEE ACTION BUTTON ALIGNMENT
 ===================================== */
-
-/* Align the Action column */
 
 #employeesBody td:last-child {
     text-align: center;
     vertical-align: middle;
 }
 
-/* Make Change Manager and Activate/Deactivate
-   buttons equal in size and alignment */
+/* Equal dimensions and alignment for action buttons */
 
 #employeesBody td:last-child button {
     width: 150px !important;
     min-width: 150px !important;
-    height: 40px !important;
-    min-height: 40px !important;
+    height: 38px !important;
+    min-height: 38px !important;
     padding: 0 10px !important;
-    margin: 4px auto !important;
+    margin: 4px 3px !important;
 
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
 
     box-sizing: border-box !important;
     font-family: inherit !important;
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
     line-height: 1.2 !important;
     white-space: nowrap !important;
 }
 
-/* Keep disabled buttons consistent */
+/* Disabled action buttons */
 
 #employeesBody td:last-child button:disabled {
     opacity: 0.6 !important;

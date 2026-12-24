@@ -1,9 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-   
     // GET HTML ELEMENTS
-   
 
     const requestsBody =
         document.getElementById("managerRequestsBody");
@@ -28,7 +26,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // IDENTIFY MANAGER TABLE
 
-
     const managerTable = requestsBody.closest("table");
 
     if (managerTable) {
@@ -36,17 +33,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-   
     // LOGOUT
-
 
     document.getElementById("logoutButton")
         .addEventListener("click", logout);
 
 
-   
     // LOAD TEAM LEAVE REQUESTS
- 
 
     async function loadLeaveRequests() {
 
@@ -141,8 +134,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 });
 
+
                 // ACTION COLUMN
-         
 
                 const actionCell = document.createElement("td");
 
@@ -193,7 +186,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // OPEN REVIEW FORM
- 
 
     function openReviewForm(leave) {
 
@@ -203,10 +195,62 @@ document.addEventListener("DOMContentLoaded", function () {
 
         reviewMessage.textContent = "";
 
-        document.getElementById("selectedRequestDetails")
-            .textContent =
-                `Employee: ${leave.employeeName} | ` +
-                `Leave: ${leave.startDate} to ${leave.endDate}`;
+
+        // DISPLAY EMPLOYEE AND LEAVE DETAILS
+
+        const detailsContainer =
+            document.getElementById("selectedRequestDetails");
+
+        detailsContainer.replaceChildren();
+
+        const details = [
+            ["Employee", leave.employeeName ?? "-"],
+            ["Employee Code", leave.employeeCode ?? "-"],
+            ["Leave Dates", `${leave.startDate} to ${leave.endDate}`],
+            ["Total Days", leave.totalDays ?? "-"]
+        ];
+
+        details.forEach(function (item) {
+
+            const paragraph = document.createElement("p");
+
+            const label = document.createElement("strong");
+
+            label.textContent = item[0] + ": ";
+
+            paragraph.appendChild(label);
+
+            paragraph.appendChild(
+                document.createTextNode(item[1])
+            );
+
+            detailsContainer.appendChild(paragraph);
+
+        });
+
+
+        // DISPLAY REASON FOR LEAVE
+
+        const reasonContainer = document.createElement("div");
+
+        reasonContainer.classList.add("leave-reason-display");
+
+        const reasonTitle = document.createElement("h4");
+
+        reasonTitle.textContent = "Reason for Leave";
+
+        const reasonText = document.createElement("p");
+
+        reasonText.textContent = leave.reason || "No reason provided.";
+
+        reasonContainer.appendChild(reasonTitle);
+
+        reasonContainer.appendChild(reasonText);
+
+        detailsContainer.appendChild(reasonContainer);
+
+
+        // SHOW REVIEW SECTION
 
         reviewSection.hidden = false;
 
@@ -218,7 +262,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // CANCEL REVIEW
-    
 
     document.getElementById("cancelReviewButton")
         .addEventListener("click", function () {
@@ -234,9 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-   
     // SUBMIT APPROVE / REJECT DECISION
-    
 
     reviewForm.addEventListener("submit", async function (event) {
 
@@ -267,6 +308,7 @@ document.addEventListener("DOMContentLoaded", function () {
             reviewForm.querySelector('button[type="submit"]');
 
         submitButton.disabled = true;
+
         submitButton.textContent = "Submitting...";
 
         reviewMessage.textContent = "";
@@ -313,6 +355,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } finally {
 
             submitButton.disabled = false;
+
             submitButton.textContent = "Submit Review";
 
         }
@@ -320,9 +363,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-
     // FILTER AND REFRESH BUTTONS
-
 
     statusFilter.addEventListener(
         "change",
@@ -333,9 +374,7 @@ document.addEventListener("DOMContentLoaded", function () {
         .addEventListener("click", loadLeaveRequests);
 
 
-    
     // INITIAL LOAD
-    
 
     loadLeaveRequests();
 
