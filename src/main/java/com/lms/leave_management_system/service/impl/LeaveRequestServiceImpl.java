@@ -46,7 +46,7 @@ private static final Logger log= LoggerFactory.getLogger(LeaveRequestServiceImpl
         this.employeeRepository = employeeRepository;
     }
 
-    // current applying leave form 
+    // current applying leave formmvn 
     @Override
     public LeaveResponseDto applyLeave(LeaveRequestDto dto) {
         log.info("leave application process starte");
